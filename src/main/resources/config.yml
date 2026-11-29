@@ -75,12 +75,15 @@ sounds:                   # vanilla sound ids, empty = disabled
   gui-click: "ui.button.click"
   error: "entity.villager.no"
 
+kits:
+  default-tab: normal     # which tab the kit menu opens on: normal (no abilities) or abilities
+
 # Per-match maps. When auto-build is on, every duel / queue match gets a FRESH map built in a dedicated void world
 # (a random theme from the list) and wiped again afterwards. Players can still pick one of your own saved arenas.
 matches:
   auto-build: true
   world: duelforge_matches
-  themes: [colosseum, sky, castle, wasteland, nether, frozen]   # sumo is only used by kits that ask for it
+  themes: [colosseum, sky, castle, wasteland, nether]   # used by the "Random" map choice
   max-instances: 16       # matches that can run at the same time with auto-built maps
   slot-spacing: 160
 
@@ -131,7 +134,8 @@ cosmetics:
 abilities-enabled: true
 
 # Kit abilities (items with `ability: <id>` in kits.yml). Values below are roughly HALF as strong as the old ones
-# (about half the damage / knockback / duration, and about 50% longer cooldowns). Seconds may be decimals.
+# (about half the knockback / duration, and about 50% longer cooldowns). Seconds may be decimals.
+# "damage" on Thunder, Slam and Fire Bolt is TRUE damage: armor and Protection do not reduce it.
 abilities:
   dash:
     name: "&b&lDash"
@@ -142,18 +146,18 @@ abilities:
     sound: "entity.bat.takeoff"
   smoke_bomb:
     name: "&8&lSmoke Bomb"
-    description: "&7Briefly blind nearby enemies."
+    description: "&7Blind nearby enemies for 3 seconds."
     cooldown: 30
     radius: 3
-    blind-seconds: 1.5
+    blind-seconds: 3
     invisible-seconds: 2
     speed-seconds: 2.5
   slam:
     name: "&9&lGround Slam"
-    description: "&7Shove and lightly hurt nearby enemies."
+    description: "&7Shove and hurt nearby enemies (ignores armor)."
     cooldown: 22
     radius: 3.5
-    damage: 2
+    damage: 3
     knockback: 0.6
     lift: 0.35
     slow-seconds: 1
@@ -172,10 +176,10 @@ abilities:
     speed-level: 1
   thunder:
     name: "&e&lThunder Wand"
-    description: "&7Strike the enemy you are looking at."
+    description: "&7Lightning that ignores armor (2.5 hearts)."
     cooldown: 15
-    range: 12
-    damage: 3
+    range: 14
+    damage: 5
   golden_head:
     name: "&6&lGolden Head"
     description: "&7Consume to heal a little and gain absorption."
@@ -226,10 +230,10 @@ abilities:
     behind: 1.5
   firebolt:
     name: "&6&lFire Bolt"
-    description: "&7Burn the enemy you look at."
+    description: "&7Burn the enemy you look at (ignores armor)."
     cooldown: 12
     range: 10
-    damage: 2
+    damage: 3
     fire-seconds: 2
   launch:
     name: "&f&lRocket Boots"

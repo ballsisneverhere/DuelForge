@@ -52,25 +52,28 @@ public final class KitManager {
     public void load() {
         kits.clear();
         YamlConfiguration cfg = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "kits.yml"));
-        boolean unbreakable = cfg.getBoolean("unbreakable-items", true);
+        // Weapons / tools / shields never break by default; only ARMOR has durability (configurable).
+        boolean unbreakableWeapons = cfg.getBoolean("unbreakable-weapons", true);
+        boolean unbreakableArmor = cfg.getBoolean("unbreakable-armor", false);
         ConfigurationSection root = cfg.getConfigurationSection("kits");
         if (root != null) {
             for (String id : root.getKeys(false)) {
                 ConfigurationSection s = root.getConfigurationSection(id);
                 if (s == null) continue;
                 try {
-                    kits.put(id.toLowerCase(), parseKit(id.toLowerCase(), s, unbreakable));
+                    kits.put(id.toLowerCase(), parseKit(id.toLowerCase(), s, unbreakableWeapons, unbreakableArmor));
                 } catch (Exception ex) {
                     plugin.getLogger().warning("Failed to load kit '" + id + "': " + ex.getMessage());
                 }
             }
         }
         loadCustom();
-        plugin.getLogger().info("Loaded " + kits.size() + " kits.");
+        buildVariants();
+        plugin.getLogger().info("Loaded " + enabled().size() + " kits (+ Normal variants).");
         loadLayouts();
     }
 
-    private Kit parseKit(String id, ConfigurationSection s, boolean unbreakable) {
+    private Kit parseKit(String id, ConfigurationSection s, boolean unbreakableWeapons, boolean unbreakableArmor) {
         Kit k = new Kit(id);
         k.displayName = s.getString("display-name", "&f" + id);
         Material icon = Material.matchMaterial(s.getString("icon", "IRON_SWORD"));
@@ -79,6 +82,15 @@ public final class KitManager {
         k.enabled = s.getBoolean("enabled", true);
         k.permission = s.getString("permission", "");
         k.themes = s.getStringList("themes");
+        k.noNormal = !s.getBoolean("normal-variant", true);
+        ConfigurationSection as = s.getConfigurationSection("arena");
+        if (as != null) k.arena = ArenaStyle.parse(as);
+        String requires = s.getString("requires");
+        if (requires != null && Material.matchMaterial(requires) == null) {
+            k.enabled = false;
+            plugin.getLogger().info("Kit '" + id + "' is disabled: this server version has no " + requires + ".");
+            return k;
+        }
         ConfigurationSection st = s.getConfigurationSection("settings");
         if (st != null) {
             k.naturalRegen = st.getBoolean("natural-regen", true);
@@ -87,13 +99,16 @@ public final class KitManager {
             k.enderPearlCooldown = st.getInt("ender-pearl-cooldown", 15);
         }
         for (Map<?, ?> m : s.getMapList("items")) {
-            ItemStack it = parseItem(m, unbreakable);
+            ItemStack it = parseItem(m, unbreakableWeapons, unbreakableArmor);
             if (it == null) continue;
             if (m.get("ability") != null) k.abilities = true;
             Object slot = m.get("slot");
             if (slot instanceof Number n) {
                 int i = n.intValue();
-                if (i >= 0 && i < 36) k.inventory.put(i, it);
+                if (i >= 0 && i < 36) {
+                    k.inventory.put(i, it);
+                    if (m.get("ability") != null) k.abilityAt.put(i, m.get("ability").toString());
+                }
             } else if (slot != null) {
                 k.equipment.put(slot.toString().toLowerCase(), it);
             }
@@ -107,7 +122,12 @@ public final class KitManager {
         return k;
     }
 
-    private ItemStack parseItem(Map<?, ?> raw, boolean defaultUnbreakable) {
+    private static boolean isArmor(Material m) {
+        String n = m.name();
+        return n.endsWith("_HELMET") || n.endsWith("_CHESTPLATE") || n.endsWith("_LEGGINGS") || n.endsWith("_BOOTS") || m == Material.ELYTRA;
+    }
+
+    private ItemStack parseItem(Map<?, ?> raw, boolean unbreakableWeapons, boolean unbreakableArmor) {
         if (raw.get("ability") != null && !plugin.abilities().enabled()) return null;
         Material mat = Material.matchMaterial(String.valueOf(raw.get("item")));
         if (mat == null) {
@@ -135,7 +155,7 @@ public final class KitManager {
                 meta.addEnchant(ench, lvl, true);
             }
         }
-        boolean unb = raw.get("unbreakable") instanceof Boolean b ? b : defaultUnbreakable;
+        boolean unb = raw.get("unbreakable") instanceof Boolean b ? b : (isArmor(mat) ? unbreakableArmor : unbreakableWeapons);
         if (unb && mat.getMaxDurability() > 0) meta.setUnbreakable(true);
 
         if (meta instanceof LeatherArmorMeta lm && raw.get("color") != null) {
@@ -169,10 +189,62 @@ public final class KitManager {
         return kits.values();
     }
 
+    /** Real (full) kits; generated Normal variants are not listed here. */
     public List<Kit> enabled() {
         List<Kit> out = new ArrayList<>();
-        for (Kit k : kits.values()) if (k.enabled) out.add(k);
+        for (Kit k : kits.values()) if (k.enabled && !k.hidden) out.add(k);
         return out;
+    }
+
+    /** "Normal PvP" tab: every kit without its ability items. */
+    public List<Kit> tabNormal() {
+        List<Kit> out = new ArrayList<>();
+        for (Kit k : enabled()) {
+            if (k.noNormal) continue;
+            if (k.abilities) {
+                Kit v = kits.get(k.id + "_normal");
+                if (v != null) out.add(v);
+            } else {
+                out.add(k);
+            }
+        }
+        return out;
+    }
+
+    /** "Ability PvP" tab: kits that have abilities. */
+    public List<Kit> tabAbilities() {
+        List<Kit> out = new ArrayList<>();
+        for (Kit k : enabled()) if (k.abilities) out.add(k);
+        return out;
+    }
+
+    /** Copies every kit that has abilities into a hidden "<id>_normal" kit without them. */
+    private void buildVariants() {
+        for (Kit k : new ArrayList<>(kits.values())) {
+            if (k.hidden || k.normal || !k.abilities || k.noNormal) continue;
+            Kit v = new Kit(k.id + "_normal");
+            v.normal = true;
+            v.hidden = true;
+            v.displayName = k.displayName + " &8[Normal]";
+            v.icon = k.icon;
+            v.description = new ArrayList<>(k.description);
+            v.enabled = k.enabled;
+            v.permission = k.permission;
+            v.naturalRegen = k.naturalRegen;
+            v.hunger = k.hunger;
+            v.fallDamage = k.fallDamage;
+            v.enderPearlCooldown = k.enderPearlCooldown;
+            v.effects.addAll(k.effects);
+            v.arena = k.arena;
+            for (Map.Entry<String, ItemStack> e : k.equipment.entrySet()) v.equipment.put(e.getKey(), e.getValue().clone());
+            for (Map.Entry<Integer, ItemStack> e : k.inventory.entrySet()) {
+                String ab = k.abilityAt.get(e.getKey());
+                if (ab == null) v.inventory.put(e.getKey(), e.getValue().clone());
+                else if (ab.equals("golden_head")) v.inventory.put(e.getKey(), new ItemStack(Material.GOLDEN_APPLE, e.getValue().getAmount()));
+                // every other ability item is simply left out
+            }
+            kits.put(v.id, v);
+        }
     }
 
     public Kit defaultKit() {

@@ -38,6 +38,8 @@ public final class Match {
     public long startMillis;
     public int teamSize = 1, teamCount = 0, bestOf = 1, round = 1;
     public boolean cancelled;
+    /** Chosen map: null/"kit" = the kit's own arena, "random", or a map theme name. */
+    public String map;
 
     /** Everyone who ever took part (never shrinks after the lobby phase). */
     public final LinkedHashSet<UUID> players = new LinkedHashSet<>();

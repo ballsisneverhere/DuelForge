@@ -12,7 +12,8 @@ public final class Setup {
     public Type type = Type.DUEL;
     public UUID target;     // duel opponent
     public Kit kit;
-    public Arena arena;     // null = a fresh map is built for the match
+    public Arena arena;     // a saved arena, or null
+    public String map;      // null = the kit's own arena, "random", or a map theme name
     public boolean ranked;
     public int teamSize = 1;
     public int bestOf = 3;

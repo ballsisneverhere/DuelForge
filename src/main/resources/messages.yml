@@ -214,7 +214,7 @@ admin:
   season-confirm: "&cThis resets season stats and halves everyone's Elo distance. Run &f/duel admin season new confirm &cto proceed."
   season-started: "&6&lSeason {season} has started!"
   season-podium: "&e#{rank} &f{player} &7- &6{wins} &7wins last season"
-  generate-usage: "&7/duel admin arena generate &f<colosseum|sky|castle|wasteland> [name]"
+  generate-usage: "&7/duel admin arena generate &f<colosseum|sky|castle|wasteland|nether|sumo> [name]"
   generate-start: "&aBuilding &f{theme} &aas arena &f{name} &a({blocks} blocks) - give it a few seconds..."
   generate-done: "&aArena &f{name} &ais built and ready! Try &f/duel <player>&a."
   autosetup-start: "&aCreating the PvP world, hub, 4 arenas and bridges - give it a few seconds..."
@@ -339,6 +339,12 @@ gui:
     title: "&8Kits"
     select-title: "&8Select a kit"
     editor-title: "&8Edit which kit?"
+    tab-normal:
+      name: "&f&lNormal PvP"
+      lore: ["&7Every kit WITHOUT abilities -", "&7just normal Minecraft PvP."]
+    tab-abilities:
+      name: "&6&lAbility PvP"
+      lore: ["&7Kits with their special abilities."]
     lore-select: "&eLeft-click &7to select"
     lore-preview: "&eRight-click &7to preview"
     lore-preview-only: "&eClick &7to preview"
@@ -355,6 +361,15 @@ gui:
     title: "&8Kit: {kit}"
     select: "&a&lSelect this kit"
     helmet: "&7Helmet"
+  maps:
+    title: "&8Select a map"
+    kit:
+      name: "&b&lKit Arena"
+      lore: ["&7The flat arena made for {kit}", "&7Map: &f{map}", "", "&eClick &7to select"]
+    random:
+      name: "&b&lRandom Map"
+      lore: ["&7A random map theme is built.", "", "&eClick &7to select"]
+    theme-lore: ["&7Click to select"]
   arenas:
     title: "&8Select an arena"
     free: "&aAvailable"
@@ -368,6 +383,9 @@ gui:
     kit:
       name: "&6Kit: &f{kit}"
       lore: ["&7Click to change"]
+    map:
+      name: "&6Map: &f{map}"
+      lore: ["&7Click to change the map"]
     arena:
       name: "&6Arena: &f{arena}"
       lore: ["&7Click to change"]

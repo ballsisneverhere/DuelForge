@@ -123,7 +123,12 @@ public final class GuiManager implements Listener {
     }
 
     public void kitList(Player p, String title, Consumer<Kit> select, Runnable back) {
-        open(new Menus.KitList(plugin, p, title, select, back, () -> kitList(p, title, select, back)));
+        kitList(p, title, select, back, "abilities".equalsIgnoreCase(plugin.getConfig().getString("kits.default-tab", "normal")));
+    }
+
+    /** Kit menu with two tabs: Normal PvP (no abilities) and Ability PvP. */
+    public void kitList(Player p, String title, Consumer<Kit> select, Runnable back, boolean abilityTab) {
+        open(new Menus.KitList(plugin, p, title, select, back, abilityTab));
     }
 
     /** Browse kits (preview only). */
@@ -135,8 +140,9 @@ public final class GuiManager implements Listener {
         open(new Menus.KitPreview(plugin, p, kit, select, back));
     }
 
-    public void arenas(Player p, Setup s) {
-        open(new Menus.ArenaList(plugin, p, s));
+    /** Map picker: the kit's own arena, random, every map theme and your saved arenas. */
+    public void maps(Player p, Setup s) {
+        open(new Menus.MapList(plugin, p, s));
     }
 
     public void invites(Player p) {

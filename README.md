@@ -3,17 +3,24 @@
 A full-featured **kit PvP / duels plugin** for **Paper and Spigot** (1.20.x, Java 17).
 Challenge friends, run free-for-alls, play ranked, spectate, edit your kit layout, and enjoy a polished GUI.
 
-## Kits (35) - see KITS.md for every loadout
+## Kits (41) - see KITS.md for every loadout
 
-Kits wear **diamond armor** (Protection II-III + Unbreaking II on most); **OP, Juggernaut and Balls use Netherite**; Sumo has none. **Everything has durability**.
-Classic, UHC (3 water + 3 lava buckets), OP, Archer, Tank, Ninja, Axe, **Balls**, **Vanilla** (no abilities), NoDebuff, Debuff,
-Pot PvP, Gapple, Soup, Combo, Sumo, Bow Fight, Crossbow, Knight, Assassin, Mage, Hunter, Windrunner, Medic, Juggernaut,
-Bunny, Hardcore, SkyWars, Trickster, Chemist, Paladin, Samurai, Sprinter, Knockback, Warlock. No kit has Fire Aspect. Abilities were nerfed by about half; `abilities-enabled: false` in `config.yml`
-removes every ability item. Maps: Colosseum, Sky Islands, Castle, Wasteland, **Nether Bastion, Frozen Lake, Sumo Ring**.
+- **Every kit has its own flat arena** (no lava, no ice), built fresh for each match. Types: walled flat field, floating platform
+  (fall = death) or sumo ring. Pick a different map in the setup menu: *Kit Arena* (default), *Random*, any map theme
+  (Colosseum, Sky Islands, Castle, Wasteland, Nether Bastion, Sumo Ring) or one of your saved arenas.
+- **Two kit tabs**: **Normal PvP** (every kit without abilities, just normal Minecraft PvP) and **Ability PvP** (kits with their abilities).
+  `/queue normal ninja` or the kit ids ending in `_normal` pick the no-ability version from commands.
+- **Only armor has durability** - weapons, bows, shields and tools never break (`unbreakable-weapons` / `unbreakable-armor` in `kits.yml`).
+- Armor: diamond (Protection II-III + Unbreaking II on most), **OP / Juggernaut / Balls = Netherite**, Sumo = none. No Fire Aspect anywhere.
+- Kits with a bow or crossbow get **tall pillars** in their arena for cover.
+- Newer-style kits: **Crystal PvP** (end crystals + totems; you place the obsidian yourself), **Totem Fight**, **Trident**, **BedWars**,
+  and (only on Minecraft 1.21+ servers) **Mace** and **Wind Charge**.
+- Abilities: nerfed about 50%, but **Thunder Wand, Ground Slam and Fire Bolt deal true damage** (ignore armor);
+  Smoke Bomb blinds for 3 seconds. `abilities-enabled: false` removes every ability item.
 
 ## New in this version
 
-- **Auto-built maps**: every duel / queue match gets a *fresh* map (Colosseum, Sky Islands, Castle or Wasteland) built in a
+- **Auto-built maps**: every duel / queue match gets a *fresh* map (the kit's own arena by default) built in a
   dedicated void world and wiped afterwards - no arena setup needed (`matches.auto-build` in `config.yml`).
 - **Queue**: `/queue 1v1 classic ranked`, `/queue 2v2`, `/queue 3v3` (or the nether-star hotbar item). Ranked 1v1 uses an Elo window that widens over time.
 - **Teams & parties**: `/party invite <player>`, then queue as a party or challenge another party leader (2v2 / 3v3), friendly fire off.

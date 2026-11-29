@@ -151,7 +151,7 @@ public final class AbilityManager {
         double r = s.getDouble("radius", 3);
         for (Player e : m.enemiesOf(p)) {
             if (e.getWorld().equals(p.getWorld()) && e.getLocation().distanceSquared(p.getLocation()) <= r * r) {
-                effect(e, "blindness", s.getDouble("blind-seconds", 1.5), 1);
+                effect(e, "blindness", s.getDouble("blind-seconds", 3), 1);
             }
         }
         effect(p, "invisibility", s.getDouble("invisible-seconds", 2), 1);
@@ -170,7 +170,7 @@ public final class AbilityManager {
             push.normalize().multiply(s.getDouble("knockback", 0.6)).setY(s.getDouble("lift", 0.35));
             e.setVelocity(push);
             effect(e, "slowness", s.getDouble("slow-seconds", 1), 2);
-            e.damage(s.getDouble("damage", 2), p);
+            plugin.matches().trueDamage(m, e, p, s.getDouble("damage", 3), "Ground Slam");
         }
         Fx.particle(p.getLocation().add(0, 0.2, 0), "EXPLOSION", 3, 1.2);
         Fx.particle(p.getLocation().add(0, 0.2, 0), "CLOUD", 40, 1.2);
@@ -198,10 +198,11 @@ public final class AbilityManager {
     }
 
     private boolean thunder(Player p, Match m, ConfigurationSection s) {
-        Player t = lookTarget(p, m, s.getDouble("range", 12), 0.96);
+        Player t = lookTarget(p, m, s.getDouble("range", 14), 0.96);
         if (t == null) return false;
+        // true damage: armor and Protection don't reduce it (normal damage() was being absorbed completely)
+        if (!plugin.matches().trueDamage(m, t, p, s.getDouble("damage", 5), "Thunder Wand")) return false;
         t.getWorld().strikeLightningEffect(t.getLocation());
-        t.damage(s.getDouble("damage", 3), p);
         Fx.sound(p.getLocation(), "entity.lightning_bolt.thunder", 0.6f, 1.2f);
         return true;
     }
@@ -303,7 +304,7 @@ public final class AbilityManager {
         double len = step.length();
         step.normalize();
         for (double d = 0.5; d < len; d += 0.6) Fx.particle(from.clone().add(step.clone().multiply(d)), "FLAME", 1, 0.03);
-        t.damage(s.getDouble("damage", 2), p);
+        if (!plugin.matches().trueDamage(m, t, p, s.getDouble("damage", 3), "Fire Bolt")) return false;
         t.setFireTicks((int) Math.round(s.getDouble("fire-seconds", 2) * 20));
         Fx.sound(p.getLocation(), "entity.blaze.shoot", 1f, 1f);
         return true;

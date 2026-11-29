@@ -23,6 +23,15 @@ public final class Kit {
     public boolean custom;
     /** True if the kit contains at least one ability item. */
     public boolean abilities;
+    /** Generated "Normal" variant of an ability kit (same gear, no ability items). Hidden from plain lists. */
+    public boolean normal;
+    public boolean hidden;
+    /** Kits like Soup make no sense without their ability, so they get no Normal variant. */
+    public boolean noNormal;
+    /** Own flat arena (null = a random map). */
+    public ArenaStyle arena;
+    /** inventory slot -> ability id (used to build the Normal variant). */
+    public final Map<Integer, String> abilityAt = new HashMap<>();
     /** If not empty, auto-built maps for this kit are picked from these themes only. */
     public List<String> themes = new ArrayList<>();
     public String permission = "";

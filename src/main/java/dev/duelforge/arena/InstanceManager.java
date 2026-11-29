@@ -78,7 +78,7 @@ public final class InstanceManager {
     }
 
     /** Reserves a slot, builds the map and calls {@code ready} when it is finished (or {@code fail}). */
-    public void acquire(ArenaBuilder.Theme theme, Consumer<Arena> ready, Runnable fail) {
+    public void acquire(ArenaBuilder.PlanFactory factory, Consumer<Arena> ready, Runnable fail) {
         World w = world();
         if (w == null) {
             fail.run();
@@ -99,7 +99,7 @@ public final class InstanceManager {
         used.add(slot);
         int spacing = Math.max(100, plugin.getConfig().getInt("matches.slot-spacing", 160));
         int cx = (slot % 8) * spacing, cz = (slot / 8) * spacing;
-        ArenaBuilder.Plan plan = ArenaBuilder.plan(theme, cx, 64, cz, false);
+        ArenaBuilder.Plan plan = factory.make(cx, 64, cz);
         Arena a = ArenaBuilder.instantiate("match-" + slot, w, plan);
         active.put(a, new Inst(slot, plan.ops));
         ArenaBuilder.apply(plugin, w, plan.ops, () -> ready.accept(a));

@@ -13,9 +13,11 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Trident;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -74,6 +76,8 @@ public final class MatchListener implements Listener {
     private final DuelForge plugin;
     private final MatchManager mm;
     private final Map<UUID, Long> warned = new HashMap<>();
+    /** end crystal -> the fighter who last hit it (so explosion kills are credited). */
+    private final Map<UUID, UUID> crystalHitters = new HashMap<>();
 
     public MatchListener(DuelForge plugin) {
         this.plugin = plugin;
@@ -89,6 +93,10 @@ public final class MatchListener implements Listener {
         Entity d = e.getDamager();
         if (d instanceof Player p) return p;
         if (d instanceof Projectile pr && pr.getShooter() instanceof Player p) return p;
+        if (d instanceof EnderCrystal c) {
+            UUID u = crystalHitters.get(c.getUniqueId());
+            return u == null ? null : Bukkit.getPlayer(u);
+        }
         return null;
     }
 
@@ -102,7 +110,16 @@ public final class MatchListener implements Listener {
         Match am = attacker != null ? fighting(attacker) : null;
 
         if (!(e.getEntity() instanceof Player victim)) {
-            if (am != null) e.setCancelled(true); // fighters can't hurt outsiders / mobs
+            if (am != null) {
+                if (e.getEntity() instanceof EnderCrystal crystal && attacker != null
+                        && am.state == State.ACTIVE && am.isAlive(attacker.getUniqueId())) {
+                    // crystal PvP: fighters may break end crystals (and get credit for the explosion)
+                    if (crystalHitters.size() > 256) crystalHitters.clear();
+                    crystalHitters.put(crystal.getUniqueId(), attacker.getUniqueId());
+                    return;
+                }
+                e.setCancelled(true); // fighters can't hurt outsiders / mobs
+            }
             return;
         }
         Match vm = fighting(victim);
@@ -142,12 +159,23 @@ public final class MatchListener implements Listener {
 
         double hp = victim.getHealth() + victim.getAbsorptionAmount();
         if (e.getFinalDamage() >= hp) {
+            // A totem of undying saves the player: let vanilla handle it (not for void / kill damage).
+            EntityDamageEvent.DamageCause dc = e.getCause();
+            if (hasTotem(victim) && dc != EntityDamageEvent.DamageCause.VOID && dc != EntityDamageEvent.DamageCause.KILL
+                    && dc != EntityDamageEvent.DamageCause.SUICIDE) {
+                return;
+            }
             e.setCancelled(true);
             vm.dying.add(vid);
             Player killer = realAttacker != null ? realAttacker : mm.recentDamager(vm, vid);
             String cause = causeName(e.getCause());
             Bukkit.getScheduler().runTask(plugin, () -> mm.handleDeath(vm, victim, killer, cause));
         }
+    }
+
+    private boolean hasTotem(Player p) {
+        return p.getInventory().getItemInMainHand().getType() == Material.TOTEM_OF_UNDYING
+                || p.getInventory().getItemInOffHand().getType() == Material.TOTEM_OF_UNDYING;
     }
 
     private String causeName(EntityDamageEvent.DamageCause c) {
@@ -298,7 +326,7 @@ public final class MatchListener implements Listener {
 
     @EventHandler
     public void onPickupArrow(PlayerPickupArrowEvent e) {
-        if (fighting(e.getPlayer()) != null) e.setCancelled(true);
+        if (fighting(e.getPlayer()) != null && !(e.getArrow() instanceof Trident)) e.setCancelled(true); // loyalty tridents may return
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -399,7 +427,7 @@ public final class MatchListener implements Listener {
     @EventHandler
     public void onProjectileHit(ProjectileHitEvent e) {
         if (!plugin.getConfig().getBoolean("combat.remove-arrows", true)) return;
-        if (e.getEntity() instanceof AbstractArrow arrow && arrow.getShooter() instanceof Player p && fighting(p) != null) {
+        if (e.getEntity() instanceof AbstractArrow arrow && !(arrow instanceof Trident) && arrow.getShooter() instanceof Player p && fighting(p) != null) {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (arrow.isValid()) arrow.remove();
             });

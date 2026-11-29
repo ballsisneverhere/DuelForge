@@ -167,17 +167,22 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
         }
         Arena arena = null;
         boolean ranked = false;
+        String map = null;
         for (int i = 2; i < args.length; i++) {
-            if (args[i].equalsIgnoreCase("ranked")) ranked = true;
-            else if (!args[i].equalsIgnoreCase("random") && !args[i].equalsIgnoreCase("unranked")) {
-                arena = plugin.arenas().get(args[i]);
+            String t = args[i].toLowerCase(Locale.ROOT);
+            if (t.equals("ranked")) ranked = true;
+            else if (t.equals("unranked")) ranked = false;
+            else if (t.equals("random")) map = "random";
+            else if (ArenaBuilder.Theme.parse(t) != null) map = t;
+            else {
+                arena = plugin.arenas().get(t);
                 if (arena == null) {
                     plugin.messages().send(p, "arena-not-found");
                     return;
                 }
             }
         }
-        plugin.matches().sendRequest(p, target, kit, arena, ranked);
+        plugin.matches().sendRequest(p, target, kit, arena, ranked, Math.max(1, plugin.getConfig().getInt("duel.best-of", 3)), map);
     }
 
     // =====================================================================

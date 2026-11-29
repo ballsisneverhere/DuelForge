@@ -44,9 +44,11 @@ public final class MatchManager {
         public final Arena arena; // null = auto-built random map
         public final boolean ranked;
         public final int bestOf, teamSize;
+        public final String map;
         public final long expires;
 
-        DuelRequest(UUID from, UUID to, Kit kit, Arena arena, boolean ranked, int bestOf, int teamSize, long expires) {
+        DuelRequest(UUID from, UUID to, Kit kit, Arena arena, boolean ranked, int bestOf, int teamSize, String map, long expires) {
+            this.map = map;
             this.from = from;
             this.to = to;
             this.kit = kit;
@@ -60,12 +62,13 @@ public final class MatchManager {
 
     private static final class LastMatch {
         final UUID opponent;
-        final String kit, arena;
+        final String kit, arena, map;
         final boolean ranked;
         final int bestOf;
         final long expires;
 
-        LastMatch(UUID opponent, String kit, String arena, boolean ranked, int bestOf, long expires) {
+        LastMatch(UUID opponent, String kit, String arena, boolean ranked, int bestOf, long expires, String map) {
+            this.map = map;
             this.opponent = opponent;
             this.kit = kit;
             this.arena = arena;
@@ -320,15 +323,42 @@ public final class MatchManager {
         return describe(r.teamSize, r.ranked, r.bestOf);
     }
 
-    private ArenaBuilder.Theme pickTheme(Kit kit) {
+    private ArenaBuilder.Theme randomTheme() {
         List<ArenaBuilder.Theme> pool = new ArrayList<>();
-        List<String> names = kit != null && !kit.themes.isEmpty() ? kit.themes : cfg().getStringList("matches.themes");
-        for (String s : names) {
-            ArenaBuilder.Theme t = ArenaBuilder.Theme.parse(s);
+        for (String name : cfg().getStringList("matches.themes")) {
+            ArenaBuilder.Theme t = ArenaBuilder.Theme.parse(name);
             if (t != null) pool.add(t);
         }
-        if (pool.isEmpty()) Collections.addAll(pool, ArenaBuilder.Theme.values());
+        if (pool.isEmpty()) {
+            for (ArenaBuilder.Theme t : ArenaBuilder.Theme.values()) if (t != ArenaBuilder.Theme.SUMO) pool.add(t);
+        }
         return pool.get(random.nextInt(pool.size()));
+    }
+
+    /** Decides which map gets built: the chosen theme, a random one, or (default) the kit's own flat arena. */
+    private ArenaBuilder.PlanFactory factoryFor(Match m) {
+        String map = m.map;
+        ArenaBuilder.Theme theme = null;
+        if (map != null && !map.equalsIgnoreCase("kit")) {
+            theme = map.equalsIgnoreCase("random") ? randomTheme() : ArenaBuilder.Theme.parse(map);
+        }
+        if (theme == null && m.kit.arena != null && (map == null || map.equalsIgnoreCase("kit"))) {
+            final var style = m.kit.arena;
+            return (cx, y0, cz) -> ArenaBuilder.flat(style, cx, y0, cz, false);
+        }
+        final ArenaBuilder.Theme t = theme != null ? theme : randomTheme();
+        return (cx, y0, cz) -> ArenaBuilder.plan(t, cx, y0, cz, false);
+    }
+
+    /** Human-readable name of the chosen map, used in invites and menus. */
+    public String mapLabel(Kit kit, Arena arena, String map) {
+        if (arena != null) return Fmt.color(arena.displayName);
+        if (map == null || map.equalsIgnoreCase("kit")) {
+            return kit != null && kit.arena != null ? Fmt.color(kit.arena.name) : msg().get("request.random-arena");
+        }
+        if (map.equalsIgnoreCase("random")) return msg().get("request.random-arena");
+        ArenaBuilder.Theme t = ArenaBuilder.Theme.parse(map);
+        return t != null ? Fmt.color(t.display) : map;
     }
 
     // =====================================================================
@@ -340,6 +370,10 @@ public final class MatchManager {
     }
 
     public void sendRequest(Player from, Player to, Kit kit, Arena arena, boolean ranked, int bestOf) {
+        sendRequest(from, to, kit, arena, ranked, bestOf, null);
+    }
+
+    public void sendRequest(Player from, Player to, Kit kit, Arena arena, boolean ranked, int bestOf, String map) {
         if (from.equals(to)) {
             msg().send(from, "cannot-duel-self");
             return;
@@ -410,12 +444,12 @@ public final class MatchManager {
         List<DuelRequest> list = requests.computeIfAbsent(to.getUniqueId(), k -> new ArrayList<>());
         list.removeIf(r -> r.from.equals(from.getUniqueId()));
         long timeout = cfg().getLong("duel.request-timeout", 30) * 1000L;
-        DuelRequest req = new DuelRequest(from.getUniqueId(), to.getUniqueId(), kit, arena, ranked, bestOf, teamSize, System.currentTimeMillis() + timeout);
+        DuelRequest req = new DuelRequest(from.getUniqueId(), to.getUniqueId(), kit, arena, ranked, bestOf, teamSize, map, System.currentTimeMillis() + timeout);
         list.add(req);
 
         String mode = describe(req);
         msg().send(from, "request.sent", "player", to.getName(), "kit", Fmt.color(kit.displayName), "mode", mode);
-        String arenaName = arena == null ? msg().get("request.random-arena") : Fmt.color(arena.displayName);
+        String arenaName = mapLabel(kit, arena, map);
         msg().sendButtons(to,
                 msg().prefixed("request.received", "player", from.getName(), "kit", Fmt.color(kit.displayName), "mode", mode, "arena", arenaName),
                 new String[]{msg().get("request.accept-button"), "/duel accept " + from.getName(), msg().get("request.accept-hover")},
@@ -465,7 +499,7 @@ public final class MatchManager {
             a.add(req.from);
             b.add(req.to);
         }
-        createMatch(List.of(a, b), req.kit, req.arena, req.ranked, req.bestOf);
+        createMatch(List.of(a, b), req.kit, req.arena, req.ranked, req.bestOf, req.map);
     }
 
     public void deny(Player target, String senderName) {
@@ -494,7 +528,7 @@ public final class MatchManager {
         }
         Arena arena = plugin.arenas().get(lm.arena);
         if (arena != null && !arena.free()) arena = null;
-        sendRequest(p, opp, plugin.kits().get(lm.kit), arena, lm.ranked, lm.bestOf);
+        sendRequest(p, opp, plugin.kits().get(lm.kit), arena, lm.ranked, lm.bestOf, lm.map);
     }
 
     // =====================================================================
@@ -503,6 +537,10 @@ public final class MatchManager {
 
     /** Sets up a team match. Each inner list is one team. The map is built automatically when {@code arena} is null. */
     public boolean createMatch(List<List<UUID>> teams, Kit kit, Arena arena, boolean ranked, int bestOf) {
+        return createMatch(teams, kit, arena, ranked, bestOf, null);
+    }
+
+    public boolean createMatch(List<List<UUID>> teams, Kit kit, Arena arena, boolean ranked, int bestOf, String map) {
         List<UUID> all = new ArrayList<>();
         for (List<UUID> t : teams) all.addAll(t);
         for (UUID u : all) {
@@ -529,6 +567,7 @@ public final class MatchManager {
         for (UUID u : all) plugin.queue().remove(u);
 
         Match m = new Match(nextId++, kit, ranked, false, all.get(0));
+        m.map = map;
         m.teamSize = teams.get(0).size();
         m.teamCount = teams.size();
         m.maxPlayers = all.size();
@@ -560,7 +599,7 @@ public final class MatchManager {
         }
         m.state = State.BUILDING;
         for (Player p : m.viewers()) msg().send(p, "match.building");
-        plugin.instances().acquire(pickTheme(m.kit), arena -> {
+        plugin.instances().acquire(factoryFor(m), arena -> {
             if (!matches.containsKey(m.id) || m.cancelled) {
                 plugin.instances().release(arena, null);
                 return;
@@ -595,6 +634,10 @@ public final class MatchManager {
     // =====================================================================
 
     public void createLobby(Player host, Kit kit, Arena arena) {
+        createLobby(host, kit, arena, null);
+    }
+
+    public void createLobby(Player host, Kit kit, Arena arena, String map) {
         if (!cfg().getBoolean("ffa.enabled", true)) {
             msg().send(host, "ffa-disabled");
             return;
@@ -623,6 +666,7 @@ public final class MatchManager {
             return;
         }
         Match m = new Match(nextId++, kit, false, true, host.getUniqueId());
+        m.map = map;
         int spawns = arena != null ? arena.spawns.size() : 12;
         m.maxPlayers = Math.max(2, Math.min(cfg().getInt("ffa.max-players", 16), spawns));
         m.minPlayers = Math.max(2, cfg().getInt("ffa.min-players", 2));
@@ -928,6 +972,34 @@ public final class MatchManager {
         plugin.parties().onQuit(p);
         requests.remove(p.getUniqueId());
         for (List<DuelRequest> l : requests.values()) l.removeIf(r -> r.from.equals(p.getUniqueId()));
+    }
+
+    /** Damage that ignores armor (used by abilities). Returns false if the target can't be hurt right now. */
+    @SuppressWarnings("deprecation")
+    public boolean trueDamage(Match m, Player victim, Player attacker, double amount, String cause) {
+        UUID v = victim.getUniqueId();
+        if (m.state != State.ACTIVE || !m.isAlive(v) || m.isProtected(v) || m.dying.contains(v)) return false;
+        if (attacker != null && (m.sameTeam(attacker.getUniqueId(), v) || !m.isAlive(attacker.getUniqueId()))) return false;
+        if (attacker != null) {
+            m.lastDamager.put(v, attacker.getUniqueId());
+            m.lastDamageTime.put(v, System.currentTimeMillis());
+        }
+        double left = amount;
+        double abs = victim.getAbsorptionAmount();
+        if (abs > 0) {
+            double take = Math.min(abs, left);
+            victim.setAbsorptionAmount(abs - take);
+            left -= take;
+        }
+        double hp = victim.getHealth();
+        if (left >= hp) {
+            m.dying.add(v);
+            Bukkit.getScheduler().runTask(plugin, () -> handleDeath(m, victim, attacker, cause));
+            return true;
+        }
+        if (left > 0) victim.setHealth(hp - left);
+        victim.playEffect(org.bukkit.EntityEffect.HURT);
+        return true;
     }
 
     // =====================================================================
@@ -1272,8 +1344,8 @@ public final class MatchManager {
             long exp = System.currentTimeMillis() + 60_000L;
             List<UUID> pl = new ArrayList<>(m.players);
             String arenaName = m.arena != null && !m.arena.temporary ? m.arena.name : null;
-            lastMatches.put(pl.get(0), new LastMatch(pl.get(1), m.kit.id, arenaName, m.ranked, m.bestOf, exp));
-            lastMatches.put(pl.get(1), new LastMatch(pl.get(0), m.kit.id, arenaName, m.ranked, m.bestOf, exp));
+            lastMatches.put(pl.get(0), new LastMatch(pl.get(1), m.kit.id, arenaName, m.ranked, m.bestOf, exp, m.map));
+            lastMatches.put(pl.get(1), new LastMatch(pl.get(0), m.kit.id, arenaName, m.ranked, m.bestOf, exp, m.map));
             for (Player p : restored) {
                 if (!m.isParticipant(p.getUniqueId())) continue;
                 UUID other = pl.get(0).equals(p.getUniqueId()) ? pl.get(1) : pl.get(0);

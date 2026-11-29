@@ -9,6 +9,7 @@ import org.bukkit.block.BlockState;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.AreaEffectCloud;
+import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.FallingBlock;
@@ -128,7 +129,7 @@ public final class ArenaManager {
         World w = a.world();
         if (w == null || !a.boundsSet) return;
         for (Entity e : w.getNearbyEntities(a.box())) {
-            if (e instanceof Item || e instanceof Projectile || e instanceof ExperienceOrb
+            if (e instanceof Item || e instanceof EnderCrystal || e instanceof Projectile || e instanceof ExperienceOrb
                     || e instanceof AreaEffectCloud || e instanceof TNTPrimed || e instanceof FallingBlock) {
                 e.remove();
             }

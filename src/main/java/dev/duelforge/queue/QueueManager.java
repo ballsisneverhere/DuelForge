@@ -26,8 +26,10 @@ public final class QueueManager {
         public final int bestOf;
         public final long since = System.currentTimeMillis();
         public final int elo;
+        public final String map;
 
-        Entry(List<UUID> members, int teamSize, Kit kit, boolean ranked, int bestOf, int elo) {
+        Entry(List<UUID> members, int teamSize, Kit kit, boolean ranked, int bestOf, int elo, String map) {
+            this.map = map;
             this.members = members;
             this.teamSize = teamSize;
             this.kit = kit;
@@ -58,6 +60,10 @@ public final class QueueManager {
     }
 
     public void join(Player p, int teamSize, Kit kit, boolean ranked, int bestOf) {
+        join(p, teamSize, kit, ranked, bestOf, null);
+    }
+
+    public void join(Player p, int teamSize, Kit kit, boolean ranked, int bestOf, String map) {
         var ms = plugin.messages();
         UUID id = p.getUniqueId();
         if (!p.hasPermission("duelforge.duel")) {
@@ -115,7 +121,7 @@ public final class QueueManager {
             members.add(id);
         }
         int elo = plugin.stats().get(id, p.getName()).elo;
-        Entry e = new Entry(members, teamSize, kit, ranked, Math.max(1, bestOf), elo);
+        Entry e = new Entry(members, teamSize, kit, ranked, Math.max(1, bestOf), elo, map);
         entries.add(e);
         for (UUID u : members) {
             byPlayer.put(u, e);
@@ -178,7 +184,7 @@ public final class QueueManager {
 
         Map<String, List<Entry>> groups = new LinkedHashMap<>();
         for (Entry e : entries) {
-            groups.computeIfAbsent(e.teamSize + "|" + e.kit.id + "|" + e.ranked + "|" + e.bestOf, k -> new ArrayList<>()).add(e);
+            groups.computeIfAbsent(e.teamSize + "|" + e.kit.id + "|" + e.ranked + "|" + e.bestOf + "|" + e.map, k -> new ArrayList<>()).add(e);
         }
         for (List<Entry> g : groups.values()) {
             while (g.size() >= 2) {
@@ -192,7 +198,7 @@ public final class QueueManager {
                     drop(e);
                     g.remove(e);
                 }
-                plugin.matches().createMatch(List.of(a, b), first.kit, null, first.ranked, first.bestOf);
+                plugin.matches().createMatch(List.of(a, b), first.kit, null, first.ranked, first.bestOf, first.map);
             }
         }
     }

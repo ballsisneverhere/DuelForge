@@ -1,6 +1,7 @@
 package dev.duelforge.arena;
 
 import dev.duelforge.DuelForge;
+import dev.duelforge.kit.ArenaStyle;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -22,7 +23,6 @@ public final class ArenaBuilder {
         CASTLE("&7&lCastle", Material.CRACKED_STONE_BRICKS),
         WASTELAND("&e&lWasteland", Material.SANDSTONE),
         NETHER("&4&lNether Bastion", Material.POLISHED_BLACKSTONE_BRICKS),
-        FROZEN("&b&lFrozen Lake", Material.PACKED_ICE),
         SUMO("&f&lSumo Ring", Material.QUARTZ_BLOCK);
 
         public final String display;
@@ -40,6 +40,12 @@ public final class ArenaBuilder {
     }
 
     public record Op(int x, int y, int z, Material m) {}
+
+    /** Creates the blocks of a map for a given centre (the instance manager decides where). */
+    @FunctionalInterface
+    public interface PlanFactory {
+        Plan make(int cx, int y0, int cz);
+    }
 
     /** Blocks to place plus the arena data that goes with them. */
     public static final class Plan {
@@ -96,7 +102,6 @@ public final class ArenaBuilder {
             case CASTLE -> castle(cx, y0, cz, clear);
             case WASTELAND -> wasteland(cx, y0, cz, clear);
             case NETHER -> nether(cx, y0, cz, clear);
-            case FROZEN -> frozen(cx, y0, cz, clear);
             case SUMO -> sumo(cx, y0, cz, clear);
         };
         p.display = t.display;
@@ -370,7 +375,7 @@ public final class ArenaBuilder {
         return p;
     }
 
-    /** Blackstone bastion with gilded floor, lava pits in the corners and cover pillars. */
+    /** Blackstone bastion with gilded floor and cover pillars (no lava). */
     private static Plan nether(int cx, int y0, int cz, boolean clear) {
         Plan p = new Plan();
         Canvas c = new Canvas(p.ops);
@@ -399,10 +404,10 @@ public final class ArenaBuilder {
         c.box(cx - B, y0 + 1, cz - 2, cx - H, y0 + 6, cz + 2, Material.AIR);
         c.box(cx - 2, y0 + 1, cz + H, cx + 2, y0 + 6, cz + B, Material.AIR);
         c.box(cx - 2, y0 + 1, cz - B, cx + 2, y0 + 6, cz - H, Material.AIR);
-        // lava pits and pillars
+        // gilded patches and pillars
         for (int sx = -1; sx <= 1; sx += 2)
             for (int sz = -1; sz <= 1; sz += 2) {
-                c.box(cx + sx * 12, y0 - 1, cz + sz * 12, cx + sx * 12 + 1, y0, cz + sz * 12 + 1, Material.LAVA);
+                c.box(cx + sx * 12, y0, cz + sz * 12, cx + sx * 12 + 1, y0, cz + sz * 12 + 1, Material.GILDED_BLACKSTONE);
                 int px = cx + sx * 6, pz = cz + sz * 6;
                 c.box(px, y0 + 1, pz, px, y0 + 6, pz, Material.POLISHED_BLACKSTONE);
                 c.set(px, y0 + 7, pz, Material.SHROOMLIGHT);
@@ -413,29 +418,107 @@ public final class ArenaBuilder {
         return p;
     }
 
-    /** Circular ice lake: slippery blue ice in the middle, snowy rim, ice pillars for cover. */
-    private static Plan frozen(int cx, int y0, int cz, boolean clear) {
+    /** 12 tall 2x2 pillars spread over the middle of the arena so archers can take cover. */
+    private static void addPillars(Canvas c, int cx, int y0, int cz, int half, Material pillar, Material light) {
+        int p1 = Math.max(4, Math.round(half * 0.3f));
+        int p2 = Math.max(p1 + 3, Math.round(half * 0.55f));
+        int[][] spots = {{p2, p1}, {p1, p2}, {p2, -p1}, {p1, -p2}, {-p2, p1}, {-p1, p2}, {-p2, -p1}, {-p1, -p2},
+                {p2, p2}, {p2, -p2}, {-p2, p2}, {-p2, -p2}};
+        for (int[] s : spots) {
+            int x = cx + s[0], z = cz + s[1];
+            c.box(x, y0 + 1, z, x + 1, y0 + 6, z + 1, pillar);
+            if (light != null) c.set(x, y0 + 7, z, light);
+        }
+    }
+
+    private static Material mat(String name, Material def) {
+        Material m = name == null ? null : Material.matchMaterial(name);
+        return m == null ? def : m;
+    }
+
+    /** Builds the kit's own flat arena from its style (kits.yml: arena). No lava, no ice. */
+    public static Plan flat(ArenaStyle st, int cx, int y0, int cz, boolean clear) {
         Plan p = new Plan();
         Canvas c = new Canvas(p.ops);
-        final int R = 24, B = R + 2;
-        if (clear) c.box(cx - B, y0 + 1, cz - B, cx + B, y0 + 22, cz + B, Material.AIR);
-        c.cyl(cx, cz, R, y0 - 3, y0 - 1, Material.PACKED_ICE);
-        c.cyl(cx, cz, R, y0, y0, Material.PACKED_ICE);
-        c.cyl(cx, cz, 10, y0, y0, Material.BLUE_ICE);
-        c.ring(cx, cz, R, R - 3, y0, y0, Material.SNOW_BLOCK);
-        c.ring(cx, cz, R + 0.5, R - 1.0, y0 + 1, y0 + 2, Material.SNOW_BLOCK);
-        Random rnd = new Random(cx * 13L + cz * 29L + 3L);
-        for (int i = 0; i < 12; i++) {
-            double ang = rnd.nextDouble() * Math.PI * 2;
-            double rad = 6 + rnd.nextDouble() * 10;
-            int x = cx + (int) Math.round(rad * Math.cos(ang));
-            int z = cz + (int) Math.round(rad * Math.sin(ang));
-            int h = 3 + rnd.nextInt(4);
-            c.box(x, y0 + 1, z, x + 1, y0 + h, z + 1, rnd.nextBoolean() ? Material.PACKED_ICE : Material.BLUE_ICE);
+        Material floor = mat(st.floor, Material.STONE);
+        Material floor2 = mat(st.floor2, floor);
+        Material accent = mat(st.accent, floor2);
+        Material wall = mat(st.wall, floor);
+        Material pillar = mat(st.pillar, wall);
+        Material light = st.light == null || st.light.equalsIgnoreCase("NONE") ? null : Material.matchMaterial(st.light);
+        p.display = st.name;
+        p.icon = floor.isItem() ? floor : Material.STONE;
+        final int H = st.size;
+
+        if (st.type.equals("sumo")) {
+            if (clear) c.box(cx - H - 8, y0 - 12, cz - H - 8, cx + H + 8, y0 + 30, cz + H + 8, Material.AIR);
+            c.cyl(cx, cz, H, y0 - 1, y0, floor);
+            c.ring(cx, cz, H + 0.5, H - 1.5, y0, y0, accent);
+            c.cyl(cx, cz, 3, y0, y0, floor2);
+            bounds(p, cx, cz, H + 8, y0 - 14, y0 + 20);
+            cardinalSpawns(p, cx, y0 + 1, cz, Math.max(6, H - 5));
+            p.spectator = new Arena.Pos(cx + 0.5, y0 + 10, cz + 0.5, 0f, 45f);
+            return p;
         }
+
+        if (st.type.equals("platform")) {
+            if (clear) c.box(cx - H - 8, y0 - 14, cz - H - 8, cx + H + 8, y0 + 25, cz + H + 8, Material.AIR);
+            c.box(cx - H, y0 - 1, cz - H, cx + H, y0 - 1, cz + H, floor);
+            for (int x = cx - H; x <= cx + H; x++)
+                for (int z = cz - H; z <= cz + H; z++) {
+                    int dx = Math.abs(x - cx), dz = Math.abs(z - cz);
+                    Material mm = Math.max(dx, dz) >= H - 1 ? accent : (Math.floorMod((x >> 1) + (z >> 1), 2) == 0 ? floor : floor2);
+                    c.set(x, y0, z, mm);
+                }
+            for (int sx = -1; sx <= 1; sx += 2)
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    int x = cx + sx * (H - 1), z = cz + sz * (H - 1);
+                    c.box(x, y0 + 1, z, x, y0 + 4, z, pillar);
+                    if (light != null) c.set(x, y0 + 5, z, light);
+                }
+            if (st.cover > 0) addPillars(c, cx, y0, cz, H, pillar, light);
+            bounds(p, cx, cz, H + 8, y0 - 14, y0 + 25);
+            cardinalSpawns(p, cx, y0 + 1, cz, Math.max(6, H - 4));
+            p.spectator = new Arena.Pos(cx + 0.5, y0 + 12, cz + 0.5, 0f, 45f);
+            return p;
+        }
+
+        // default: walled flat field
+        final int wh = st.wallHeight, B = H + 1;
+        if (clear) c.box(cx - B, y0 + 1, cz - B, cx + B, y0 + wh + 10, cz + B, Material.AIR);
+        c.box(cx - B, y0 - 3, cz - B, cx + B, y0 - 1, cz + B, floor);
+        c.box(cx - B, y0, cz - B, cx + B, y0, cz + B, floor);
+        for (int x = cx - H; x <= cx + H; x++)
+            for (int z = cz - H; z <= cz + H; z++) {
+                int dx = Math.abs(x - cx), dz = Math.abs(z - cz);
+                Material mm;
+                if (Math.max(dx, dz) >= H - 1) mm = accent;
+                else if (dx == 0 || dz == 0) mm = accent;
+                else mm = Math.floorMod((x >> 1) + (z >> 1), 2) == 0 ? floor : floor2;
+                c.set(x, y0, z, mm);
+            }
+        c.box(cx - B, y0 + 1, cz - B, cx + B, y0 + wh, cz - B, wall);
+        c.box(cx - B, y0 + 1, cz + B, cx + B, y0 + wh, cz + B, wall);
+        c.box(cx - B, y0 + 1, cz - B, cx - B, y0 + wh, cz + B, wall);
+        c.box(cx + B, y0 + 1, cz - B, cx + B, y0 + wh, cz + B, wall);
+        c.box(cx - 2, y0 + 1, cz - B, cx + 2, y0 + wh + 1, cz - B, Material.AIR);
+        c.box(cx - 2, y0 + 1, cz + B, cx + 2, y0 + wh + 1, cz + B, Material.AIR);
+        c.box(cx - B, y0 + 1, cz - 2, cx - B, y0 + wh + 1, cz + 2, Material.AIR);
+        c.box(cx + B, y0 + 1, cz - 2, cx + B, y0 + wh + 1, cz + 2, Material.AIR);
+        for (int sx = -1; sx <= 1; sx += 2)
+            for (int sz = -1; sz <= 1; sz += 2) {
+                int[][] spots = {{sx * B, sz * B}, {sx * B, sz * (B / 2)}, {sx * (B / 2), sz * B}};
+                for (int[] sp : spots) {
+                    int x = cx + sp[0], z = cz + sp[1];
+                    c.box(x, y0 + 1, z, x, y0 + wh + 2, z, pillar);
+                    if (light != null) c.set(x, y0 + wh + 3, z, light);
+                }
+                c.box(cx + sx * 9, y0 + 1, cz + sz * 9, cx + sx * 9 + 1, y0 + 2, cz + sz * 9 + 1, wall);
+            }
+        if (st.cover > 0) addPillars(c, cx, y0, cz, H, pillar, light);
         bounds(p, cx, cz, B, y0 - 6, y0 + 30);
-        cardinalSpawns(p, cx, y0 + 1, cz, R - 6);
-        p.spectator = new Arena.Pos(cx + 0.5, y0 + 14, cz + 0.5, 0f, 45f);
+        cardinalSpawns(p, cx, y0 + 1, cz, H - 4);
+        p.spectator = new Arena.Pos(cx + 0.5, y0 + 12, cz + 0.5, 0f, 45f);
         return p;
     }
 

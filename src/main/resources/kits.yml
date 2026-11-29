@@ -3,15 +3,18 @@
 #        helmet / chestplate / leggings / boots / offhand = fixed equipment.
 # Item keys: item, amount, name, lore, enchants {name: level}, unbreakable, color "#RRGGBB" (leather),
 #            ability <id from config.yml abilities>, potion {effect, seconds, level}
-# Kit keys:  themes [colosseum, sky, castle, wasteland, nether, frozen, sumo] - restrict auto-built maps for this kit
+# Kit keys:  arena {...} - the flat arena built for this kit (type flat | platform | sumo), requires <MATERIAL> - only on servers that have it,
+#            normal-variant false - no "Normal" (no-ability) version of this kit
 # Enchant / effect names use vanilla ids (sharpness, fire_aspect, speed, slowness, instant_health ...).
-# Tools and armor have durability (they can break). Set this to true to make everything unbreakable.
-unbreakable-items: false
+# Durability: weapons, bows, shields and tools NEVER break; only ARMOR wears out.
+unbreakable-weapons: true
+unbreakable-armor: false
 
 kits:
   classic:
     display-name: "&b&lClassic"
     icon: DIAMOND_SWORD
+    arena: {name: "&b&lClassic Stadium", type: flat, floor: STONE_BRICKS, floor2: SMOOTH_STONE, accent: POLISHED_ANDESITE, wall: STONE_BRICKS, pillar: POLISHED_ANDESITE, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 1}
     description:
       - "&7The traditional PvP experience."
       - "&7Diamond gear, a bow and golden apples."
@@ -30,6 +33,7 @@ kits:
   uhc:
     display-name: "&6&lUHC"
     icon: GOLDEN_APPLE
+    arena: {name: "&6&lUHC Meadow", type: flat, floor: GRASS_BLOCK, floor2: MOSS_BLOCK, accent: PODZOL, wall: MOSSY_COBBLESTONE, pillar: OAK_LOG, light: LANTERN, size: 28, wall-height: 2, cover: 1}
     description:
       - "&7No natural regeneration - heal with golden"
       - "&7apples and heads. 3 water + 3 lava buckets."
@@ -61,6 +65,7 @@ kits:
   op:
     display-name: "&c&lOP"
     icon: NETHERITE_SWORD
+    arena: {name: "&c&lOP Bastion", type: flat, floor: POLISHED_BLACKSTONE, floor2: BLACKSTONE, accent: GILDED_BLACKSTONE, wall: POLISHED_BLACKSTONE_BRICKS, pillar: CRYING_OBSIDIAN, light: SHROOMLIGHT, size: 22, wall-height: 3, cover: 1}
     description:
       - "&7Strong but fair: enchanted Netherite gear,"
       - "&7enchanted apples and a nerfed lightning wand."
@@ -83,6 +88,7 @@ kits:
   archer:
     display-name: "&a&lArcher"
     icon: BOW
+    arena: {name: "&a&lArcher Glade", type: flat, floor: GRASS_BLOCK, floor2: MOSS_BLOCK, accent: COARSE_DIRT, wall: SPRUCE_PLANKS, pillar: SPRUCE_LOG, light: LANTERN, size: 26, wall-height: 3, cover: 1}
     description:
       - "&7Fight from range with a strong bow."
       - "&7Use Leap to get away and keep shooting."
@@ -101,6 +107,7 @@ kits:
   tank:
     display-name: "&9&lTank"
     icon: DIAMOND_CHESTPLATE
+    arena: {name: "&9&lTank Fortress", type: flat, floor: STONE, floor2: POLISHED_ANDESITE, accent: IRON_BLOCK, wall: SMOOTH_STONE, pillar: IRON_BLOCK, light: SEA_LANTERN, size: 22, wall-height: 4, cover: 0}
     description:
       - "&7Heavy armor and a shield. Slower, very durable."
       - "&7Ground Slam pushes enemies away."
@@ -120,6 +127,7 @@ kits:
   ninja:
     display-name: "&8&lNinja"
     icon: ENDER_EYE
+    arena: {name: "&8&lNinja Dojo", type: flat, floor: BLACK_CONCRETE, floor2: GRAY_CONCRETE, accent: RED_CONCRETE, wall: POLISHED_DEEPSLATE, pillar: DEEPSLATE_BRICKS, light: SHROOMLIGHT, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Fast and light. Dash through enemies"
       - "&7and vanish in a smoke bomb."
@@ -139,6 +147,7 @@ kits:
   axe:
     display-name: "&4&lAxe"
     icon: DIAMOND_AXE
+    arena: {name: "&4&lAxe Hall", type: flat, floor: SPRUCE_PLANKS, floor2: DARK_OAK_PLANKS, accent: STRIPPED_SPRUCE_LOG, wall: SPRUCE_LOG, pillar: DARK_OAK_LOG, light: LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Heavy axe strikes with a shield."
       - "&7Berserk gives a short burst of strength."
@@ -156,6 +165,7 @@ kits:
   balls:
     display-name: "&e&lBalls"
     icon: ENCHANTED_GOLDEN_APPLE
+    arena: {name: "&e&lBalls Court", type: flat, floor: YELLOW_CONCRETE, floor2: ORANGE_CONCRETE, accent: WHITE_CONCRETE, wall: YELLOW_TERRACOTTA, pillar: GOLD_BLOCK, light: GLOWSTONE, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Iron sword (Sharpness V), 10 enchanted golden"
       - "&7apples and full Netherite (Protection IV)."
@@ -171,6 +181,7 @@ kits:
   vanilla:
     display-name: "&f&lVanilla"
     icon: IRON_AXE
+    arena: {name: "&f&lVanilla Field", type: flat, floor: GRASS_BLOCK, floor2: GRASS_BLOCK, accent: DIRT, wall: COBBLESTONE, pillar: OAK_LOG, light: NONE, size: 24, wall-height: 3, cover: 1}
     description:
       - "&7Normal Minecraft PvP - NO abilities."
       - "&7Plain diamond gear, shield, bow and food."
@@ -190,6 +201,7 @@ kits:
   nodebuff:
     display-name: "&d&lNoDebuff"
     icon: SPLASH_POTION
+    arena: {name: "&d&lNoDebuff Arena", type: flat, floor: QUARTZ_BLOCK, floor2: SMOOTH_QUARTZ, accent: LIGHT_BLUE_CONCRETE, wall: WHITE_CONCRETE, pillar: QUARTZ_PILLAR, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Pure potion PvP: 28 splash healing II,"
       - "&7speed potions, pearls and steak."
@@ -239,6 +251,7 @@ kits:
   debuff:
     display-name: "&5&lDebuff"
     icon: FERMENTED_SPIDER_EYE
+    arena: {name: "&5&lDebuff Arena", type: flat, floor: END_STONE_BRICKS, floor2: PURPUR_BLOCK, accent: MAGENTA_CONCRETE, wall: PURPUR_BLOCK, pillar: PURPUR_PILLAR, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7NoDebuff plus splash slowness and poison."
       - "&724 healing potions, 4 speed, pearls."
@@ -288,6 +301,7 @@ kits:
   pot:
     display-name: "&c&lPot PvP"
     icon: POTION
+    arena: {name: "&c&lPot Arena", type: flat, floor: PRISMARINE_BRICKS, floor2: PRISMARINE, accent: DARK_PRISMARINE, wall: PRISMARINE_BRICKS, pillar: DARK_PRISMARINE, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 1}
     description:
       - "&7Enchanted gear, buff potions and 20 healing"
       - "&7splash potions. Manage your inventory!"
@@ -331,6 +345,7 @@ kits:
   gapple:
     display-name: "&6&lGapple"
     icon: ENCHANTED_GOLDEN_APPLE
+    arena: {name: "&6&lGapple Arena", type: flat, floor: YELLOW_TERRACOTTA, floor2: ORANGE_TERRACOTTA, accent: GOLD_BLOCK, wall: SANDSTONE, pillar: CHISELED_SANDSTONE, light: GLOWSTONE, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Sustain fight: lots of golden apples with"
       - "&7Speed I and Strength I."
@@ -350,6 +365,8 @@ kits:
   soup:
     display-name: "&e&lSoup"
     icon: MUSHROOM_STEW
+    normal-variant: false
+    arena: {name: "&e&lSoup Kitchen", type: flat, floor: TERRACOTTA, floor2: BROWN_TERRACOTTA, accent: RED_MUSHROOM_BLOCK, wall: BROWN_MUSHROOM_BLOCK, pillar: MUSHROOM_STEM, light: SHROOMLIGHT, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Right-click soup to heal a little."
       - "&720 bowls, Speed I, light gear."
@@ -386,6 +403,7 @@ kits:
   combo:
     display-name: "&b&lCombo"
     icon: IRON_SWORD
+    arena: {name: "&b&lCombo Arena", type: flat, floor: BLUE_CONCRETE, floor2: LIGHT_BLUE_CONCRETE, accent: WHITE_CONCRETE, wall: BLUE_TERRACOTTA, pillar: CYAN_TERRACOTTA, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Knockback sword, fast and aggressive."
       - "&7Keep the combo going."
@@ -403,11 +421,11 @@ kits:
   sumo:
     display-name: "&f&lSumo"
     icon: STICK
+    arena: {name: "&f&lSumo Ring", type: sumo, floor: QUARTZ_BLOCK, floor2: BLACK_CONCRETE, accent: ORANGE_CONCRETE, wall: QUARTZ_BLOCK, pillar: QUARTZ_BLOCK, light: NONE, size: 14, wall-height: 3, cover: 0}
     description:
       - "&7No armor. Knock your opponent off the"
       - "&7platform with a Knockback II stick."
     settings: {natural-regen: true, hunger: false, fall-damage: false, ender-pearl-cooldown: 15}
-    themes: [sumo, sky]
     effects:
       - {type: resistance, level: 5}
     items:
@@ -416,6 +434,7 @@ kits:
   bowfight:
     display-name: "&a&lBow Fight"
     icon: ARROW
+    arena: {name: "&a&lBow Range", type: flat, floor: GRASS_BLOCK, floor2: MOSS_BLOCK, accent: HAY_BLOCK, wall: HAY_BLOCK, pillar: OAK_LOG, light: LANTERN, size: 28, wall-height: 3, cover: 1}
     description:
       - "&7Power IV bow with a stone sword backup."
       - "&7Win the long-range duel."
@@ -433,6 +452,7 @@ kits:
   crossbow:
     display-name: "&6&lCrossbow"
     icon: CROSSBOW
+    arena: {name: "&6&lCrossbow Yard", type: flat, floor: DEEPSLATE_TILES, floor2: DEEPSLATE_BRICKS, accent: POLISHED_DEEPSLATE, wall: DEEPSLATE_BRICKS, pillar: POLISHED_DEEPSLATE, light: SOUL_LANTERN, size: 26, wall-height: 3, cover: 1}
     description:
       - "&7Quick-charging piercing crossbow"
       - "&7with an iron sword for close range."
@@ -450,6 +470,7 @@ kits:
   knight:
     display-name: "&7&lKnight"
     icon: SHIELD
+    arena: {name: "&7&lKnight Courtyard", type: flat, floor: COBBLESTONE, floor2: MOSSY_COBBLESTONE, accent: STONE_BRICKS, wall: STONE_BRICKS, pillar: CHISELED_STONE_BRICKS, light: LANTERN, size: 22, wall-height: 5, cover: 0}
     description:
       - "&7Shield, thorns armor and Iron Skin"
       - "&7for a short damage reduction."
@@ -467,6 +488,7 @@ kits:
   assassin:
     display-name: "&8&lAssassin"
     icon: NETHERITE_SWORD
+    arena: {name: "&8&lAssassin Alley", type: flat, floor: POLISHED_BLACKSTONE, floor2: BLACKSTONE, accent: CRYING_OBSIDIAN, wall: BLACKSTONE, pillar: POLISHED_BLACKSTONE, light: SOUL_LANTERN, size: 20, wall-height: 3, cover: 0}
     description:
       - "&7Shadow Step behind your target."
       - "&7Fast, deadly, fragile."
@@ -485,6 +507,7 @@ kits:
   mage:
     display-name: "&d&lMage"
     icon: BLAZE_ROD
+    arena: {name: "&d&lMage Sanctum", type: flat, floor: MAGENTA_TERRACOTTA, floor2: PURPLE_TERRACOTTA, accent: AMETHYST_BLOCK, wall: PURPLE_TERRACOTTA, pillar: AMETHYST_BLOCK, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Fire Bolt burns what you look at,"
       - "&7Frost Nova slows everyone near you."
@@ -502,6 +525,7 @@ kits:
   hunter:
     display-name: "&2&lHunter"
     icon: TRIPWIRE_HOOK
+    arena: {name: "&2&lHunter Forest", type: flat, floor: MOSS_BLOCK, floor2: PODZOL, accent: SPRUCE_PLANKS, wall: MOSSY_COBBLESTONE, pillar: SPRUCE_LOG, light: LANTERN, size: 26, wall-height: 3, cover: 1}
     description:
       - "&7Grapple an enemy toward you, then finish"
       - "&7them with the bow or sword."
@@ -520,6 +544,7 @@ kits:
   windrunner:
     display-name: "&b&lWindrunner"
     icon: PHANTOM_MEMBRANE
+    arena: {name: "&b&lWindrunner Sky", type: platform, floor: WHITE_WOOL, floor2: LIGHT_GRAY_WOOL, accent: LIGHT_BLUE_WOOL, wall: WHITE_WOOL, pillar: QUARTZ_PILLAR, light: SEA_LANTERN, size: 18, wall-height: 3, cover: 0}
     description:
       - "&7Jump Boost, Rocket Boots and Dash."
       - "&7Own the air."
@@ -539,6 +564,7 @@ kits:
   medic:
     display-name: "&a&lMedic"
     icon: GLISTERING_MELON_SLICE
+    arena: {name: "&a&lMedic Clinic", type: flat, floor: WHITE_CONCRETE, floor2: LIGHT_GRAY_CONCRETE, accent: RED_CONCRETE, wall: WHITE_TERRACOTTA, pillar: RED_CONCRETE, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Adrenaline, golden heads and healing"
       - "&7potions - outlast your enemy."
@@ -560,6 +586,7 @@ kits:
   juggernaut:
     display-name: "&8&lJuggernaut"
     icon: NETHERITE_CHESTPLATE
+    arena: {name: "&8&lJuggernaut Pit", type: flat, floor: SMOOTH_BASALT, floor2: BASALT, accent: NETHERITE_BLOCK, wall: BLACKSTONE, pillar: POLISHED_BASALT, light: SHROOMLIGHT, size: 22, wall-height: 4, cover: 0}
     description:
       - "&7Slow walking wall of Netherite thorns armor."
       - "&7Hits hard, takes hits harder."
@@ -578,6 +605,7 @@ kits:
   bunny:
     display-name: "&f&lBunny"
     icon: RABBIT_FOOT
+    arena: {name: "&f&lBunny Meadow", type: flat, floor: LIME_CONCRETE, floor2: GREEN_CONCRETE, accent: WHITE_CONCRETE, wall: MOSS_BLOCK, pillar: OAK_LOG, light: GLOWSTONE, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Jump Boost III and no fall damage."
       - "&7Hop around your enemy."
@@ -595,6 +623,7 @@ kits:
   hardcore:
     display-name: "&4&lHardcore"
     icon: SKELETON_SKULL
+    arena: {name: "&4&lHardcore Crypt", type: flat, floor: COBBLED_DEEPSLATE, floor2: TUFF, accent: BONE_BLOCK, wall: DEEPSLATE_BRICKS, pillar: BONE_BLOCK, light: SOUL_LANTERN, size: 22, wall-height: 3, cover: 1}
     description:
       - "&7UHC-lite: no regeneration, hunger on,"
       - "&7only 2 apples and 2 golden heads."
@@ -615,6 +644,7 @@ kits:
   skywars:
     display-name: "&b&lSkyWars"
     icon: OAK_PLANKS
+    arena: {name: "&b&lSkyWars Island", type: platform, floor: OAK_PLANKS, floor2: BIRCH_PLANKS, accent: STRIPPED_OAK_LOG, wall: OAK_LOG, pillar: OAK_LOG, light: LANTERN, size: 18, wall-height: 3, cover: 1}
     description:
       - "&7Blocks, pearls and buckets like a"
       - "&7SkyWars scramble."
@@ -637,6 +667,7 @@ kits:
   trickster:
     display-name: "&5&lTrickster"
     icon: COBWEB
+    arena: {name: "&5&lTrickster Den", type: flat, floor: GRAY_CONCRETE, floor2: BLACK_CONCRETE, accent: WHITE_CONCRETE, wall: GRAY_TERRACOTTA, pillar: WHITE_CONCRETE, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Cobwebs, pearls and Blink to get"
       - "&7out of (or into) trouble."
@@ -655,6 +686,7 @@ kits:
   chemist:
     display-name: "&2&lChemist"
     icon: SPLASH_POTION
+    arena: {name: "&2&lChemist Lab", type: flat, floor: GREEN_TERRACOTTA, floor2: LIME_TERRACOTTA, accent: MOSS_BLOCK, wall: GREEN_CONCRETE, pillar: GREEN_TERRACOTTA, light: GLOWSTONE, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Throw harming, slowness and weakness potions"
       - "&7and heal yourself with splash healing."
@@ -686,6 +718,7 @@ kits:
   paladin:
     display-name: "&e&lPaladin"
     icon: GOLDEN_CHESTPLATE
+    arena: {name: "&e&lPaladin Temple", type: flat, floor: SMOOTH_SANDSTONE, floor2: CUT_SANDSTONE, accent: GOLD_BLOCK, wall: SANDSTONE, pillar: CHISELED_SANDSTONE, light: GLOWSTONE, size: 22, wall-height: 4, cover: 0}
     description:
       - "&7Shield, golden apples and constant"
       - "&7Regeneration I. Slow and steady."
@@ -704,6 +737,7 @@ kits:
   samurai:
     display-name: "&c&lSamurai"
     icon: DIAMOND_SWORD
+    arena: {name: "&c&lSamurai Dojo", type: flat, floor: BIRCH_PLANKS, floor2: STRIPPED_BIRCH_LOG, accent: RED_CONCRETE, wall: WHITE_TERRACOTTA, pillar: RED_TERRACOTTA, light: LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Sharp blade, Speed I and a quick Dash"
       - "&7to close the gap."
@@ -722,6 +756,7 @@ kits:
   sprinter:
     display-name: "&f&lSprinter"
     icon: LEATHER_BOOTS
+    arena: {name: "&f&lSprinter Track", type: flat, floor: LIGHT_GRAY_CONCRETE, floor2: GRAY_CONCRETE, accent: YELLOW_CONCRETE, wall: WHITE_CONCRETE, pillar: BLACK_CONCRETE, light: SEA_LANTERN, size: 26, wall-height: 3, cover: 0}
     description:
       - "&7Speed III and no fall damage - pure"
       - "&7movement PvP. No abilities."
@@ -739,6 +774,7 @@ kits:
   knockback:
     display-name: "&6&lKnockback"
     icon: PISTON
+    arena: {name: "&6&lKnockback Platform", type: platform, floor: RED_CONCRETE, floor2: WHITE_CONCRETE, accent: ORANGE_CONCRETE, wall: RED_CONCRETE, pillar: ORANGE_CONCRETE, light: SEA_LANTERN, size: 16, wall-height: 3, cover: 1}
     description:
       - "&7Knockback II sword and a Punch II bow."
       - "&7Great on the Sky and Sumo maps. No abilities."
@@ -756,6 +792,7 @@ kits:
   warlock:
     display-name: "&5&lWarlock"
     icon: ENCHANTED_BOOK
+    arena: {name: "&5&lWarlock Tower", type: flat, floor: CRIMSON_PLANKS, floor2: WARPED_PLANKS, accent: CRYING_OBSIDIAN, wall: NETHER_BRICKS, pillar: RED_NETHER_BRICKS, light: SHROOMLIGHT, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Thunder Wand and Frost Nova - control the"
       - "&7fight from a distance."
@@ -765,6 +802,121 @@ kits:
       - {slot: 1, item: BLAZE_ROD, ability: thunder}
       - {slot: 2, item: PACKED_ICE, ability: frost}
       - {slot: 3, item: GOLDEN_APPLE, amount: 4}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 2, unbreaking: 2}}
+
+  crystal:
+    display-name: "&d&lCrystal PvP"
+    icon: END_CRYSTAL
+    arena: {name: "&d&lCrystal Arena", type: flat, floor: NETHERITE_BLOCK, floor2: ANCIENT_DEBRIS, accent: BLACKSTONE, wall: POLISHED_BLACKSTONE_BRICKS, pillar: OBSIDIAN, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
+    description:
+      - "&7Place obsidian, put an end crystal on it,"
+      - "&7hit it - boom. Totems keep you alive."
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 12}
+    items:
+      - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 2}}
+      - {slot: 1, item: END_CRYSTAL, amount: 32}
+      - {slot: 2, item: OBSIDIAN, amount: 64}
+      - {slot: 3, item: GOLDEN_APPLE, amount: 6}
+      - {slot: 4, item: TOTEM_OF_UNDYING}
+      - {slot: 5, item: TOTEM_OF_UNDYING}
+      - {slot: 6, item: ENDER_PEARL, amount: 2}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 2}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 3, unbreaking: 2}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 3, unbreaking: 2}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 3, unbreaking: 2}}
+      - {slot: offhand, item: TOTEM_OF_UNDYING}
+
+  mace:
+    display-name: "&c&lMace PvP"
+    icon: MACE
+    requires: MACE
+    arena: {name: "&c&lMace Arena", type: flat, floor: POLISHED_DEEPSLATE, floor2: DEEPSLATE_TILES, accent: COPPER_BLOCK, wall: CUT_COPPER, pillar: COPPER_BLOCK, light: SEA_LANTERN, size: 20, wall-height: 3, cover: 0}
+    description:
+      - "&7Wind-charge into the air and smash down"
+      - "&7with the mace. (Minecraft 1.21+)"
+    settings: {natural-regen: true, hunger: false, fall-damage: false, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: MACE, enchants: {density: 1}}
+      - {slot: 1, item: WIND_CHARGE, amount: 32}
+      - {slot: 2, item: GOLDEN_APPLE, amount: 6}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 2}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 3, unbreaking: 2}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 3, unbreaking: 2}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 3, unbreaking: 2}}
+
+  windcharge:
+    display-name: "&f&lWind Charge"
+    icon: WIND_CHARGE
+    requires: WIND_CHARGE
+    arena: {name: "&f&lWind Platform", type: platform, floor: LIGHT_BLUE_CONCRETE, floor2: WHITE_CONCRETE, accent: CYAN_CONCRETE, wall: WHITE_CONCRETE, pillar: QUARTZ_PILLAR, light: SEA_LANTERN, size: 15, wall-height: 3, cover: 0}
+    description:
+      - "&7Launch yourself and your enemy with wind"
+      - "&7charges. Stay on the platform! (1.21+)"
+    settings: {natural-regen: true, hunger: false, fall-damage: false, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: STONE_SWORD, enchants: {sharpness: 1}}
+      - {slot: 1, item: WIND_CHARGE, amount: 64}
+      - {slot: 2, item: GOLDEN_APPLE, amount: 4}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 2, unbreaking: 2}}
+
+  trident:
+    display-name: "&3&lTrident"
+    icon: TRIDENT
+    arena: {name: "&3&lTrident Dock", type: flat, floor: CYAN_TERRACOTTA, floor2: LIGHT_BLUE_TERRACOTTA, accent: BLUE_TERRACOTTA, wall: CYAN_CONCRETE, pillar: PRISMARINE_BRICKS, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
+    description:
+      - "&7Throw a Loyalty III trident - it flies"
+      - "&7back to you. Block with the shield."
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: TRIDENT, enchants: {loyalty: 3}}
+      - {slot: 1, item: IRON_SWORD, enchants: {sharpness: 1}}
+      - {slot: 2, item: GOLDEN_APPLE, amount: 4}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: offhand, item: SHIELD}
+
+  totem:
+    display-name: "&a&lTotem Fight"
+    icon: TOTEM_OF_UNDYING
+    arena: {name: "&a&lTotem Grove", type: flat, floor: GREEN_CONCRETE, floor2: LIME_CONCRETE, accent: YELLOW_CONCRETE, wall: MOSSY_STONE_BRICKS, pillar: EMERALD_BLOCK, light: GLOWSTONE, size: 22, wall-height: 3, cover: 0}
+    description:
+      - "&7Three totems of undying - cheat death"
+      - "&7twice. Swap totems with the F key."
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 2}}
+      - {slot: 1, item: TOTEM_OF_UNDYING}
+      - {slot: 2, item: TOTEM_OF_UNDYING}
+      - {slot: 3, item: GOLDEN_APPLE, amount: 8}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 2, unbreaking: 2}}
+      - {slot: offhand, item: TOTEM_OF_UNDYING}
+
+  bedwars:
+    display-name: "&c&lBedWars"
+    icon: RED_WOOL
+    arena: {name: "&c&lBedWars Island", type: platform, floor: WHITE_WOOL, floor2: LIGHT_GRAY_WOOL, accent: RED_WOOL, wall: OAK_PLANKS, pillar: OAK_LOG, light: LANTERN, size: 17, wall-height: 3, cover: 0}
+    description:
+      - "&7Wool blocks, a stone sword and shears."
+      - "&7Bridge across the void and knock them off."
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: STONE_SWORD, enchants: {sharpness: 1}}
+      - {slot: 1, item: SHEARS}
+      - {slot: 2, item: WHITE_WOOL, amount: 64}
+      - {slot: 3, item: WHITE_WOOL, amount: 64}
+      - {slot: 4, item: GOLDEN_APPLE, amount: 3}
+      - {slot: 5, item: ENDER_PEARL}
       - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 2, unbreaking: 2}}
       - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2, unbreaking: 2}}
       - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2, unbreaking: 2}}

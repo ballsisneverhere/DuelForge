@@ -2,6 +2,7 @@ package dev.duelforge.gui;
 
 import dev.duelforge.DuelForge;
 import dev.duelforge.arena.Arena;
+import dev.duelforge.arena.ArenaBuilder;
 import dev.duelforge.kit.Kit;
 import dev.duelforge.match.Match;
 import dev.duelforge.match.MatchManager.DuelRequest;
@@ -138,11 +139,13 @@ public final class Menus {
             fill(Material.BLACK_STAINED_GLASS_PANE);
             Kit k = s.kit;
             set(10, Items.make(k.icon, t("gui.setup.kit.name", "kit", Fmt.color(k.displayName)), plugin.messages().list("gui.setup.kit.lore")));
+            String mapName = plugin.matches().mapLabel(s.kit, s.arena, s.map);
+            Material mapIcon = s.arena != null ? s.arena.icon : Material.MAP;
             if (s.type == Setup.Type.QUEUE) {
                 set(12, icon(Material.NETHER_STAR, "gui.setup.queue-mode", "mode", QueueManager.modeName(s.teamSize)));
+                set(20, icon(mapIcon, "gui.setup.map", "map", mapName));
             } else {
-                String arenaName = s.arena == null ? t("request.random-arena") : Fmt.color(s.arena.displayName);
-                set(12, icon(s.arena == null ? Material.COMPASS : s.arena.icon, "gui.setup.arena", "arena", arenaName));
+                set(12, icon(mapIcon, "gui.setup.map", "map", mapName));
             }
             if (s.type == Setup.Type.FFA) set(14, icon(Material.IRON_SWORD, "gui.setup.ffa-mode"));
             else set(14, icon(s.ranked ? Material.GOLD_INGOT : Material.IRON_INGOT, "gui.setup.ranked", "mode", plugin.matches().modeName(s.ranked)));
@@ -179,8 +182,11 @@ public final class Menus {
                         if (s.teamSize > 1) s.ranked = false;
                         refresh();
                     } else {
-                        later(() -> g.arenas(viewer, s));
+                        later(() -> g.maps(viewer, s));
                     }
+                }
+                case 20 -> {
+                    if (s.type == Setup.Type.QUEUE) later(() -> g.maps(viewer, s));
                 }
                 case 14 -> {
                     boolean canRank = s.type != Setup.Type.FFA && s.teamSize == 1 && plugin.getConfig().getBoolean("duel.ranked-enabled", true);
@@ -199,15 +205,15 @@ public final class Menus {
                 case 22 -> later(() -> {
                     viewer.closeInventory();
                     switch (s.type) {
-                        case FFA -> plugin.matches().createLobby(viewer, s.kit, s.arena);
+                        case FFA -> plugin.matches().createLobby(viewer, s.kit, s.arena, s.map);
                         case QUEUE -> {
                             if (plugin.queue().get(viewer.getUniqueId()) != null) plugin.queue().leave(viewer.getUniqueId());
-                            else plugin.queue().join(viewer, s.teamSize, s.kit, s.ranked, s.bestOf);
+                            else plugin.queue().join(viewer, s.teamSize, s.kit, s.ranked, s.bestOf, s.map);
                         }
                         default -> {
                             Player target = s.target == null ? null : Bukkit.getPlayer(s.target);
                             if (target == null) plugin.messages().send(viewer, "player-not-found");
-                            else plugin.matches().sendRequest(viewer, target, s.kit, s.arena, s.ranked, s.bestOf);
+                            else plugin.matches().sendRequest(viewer, target, s.kit, s.arena, s.ranked, s.bestOf, s.map);
                         }
                     }
                 });
@@ -220,17 +226,43 @@ public final class Menus {
     // =====================================================================
     public static final class KitList extends PagedMenu<Kit> {
         private final Consumer<Kit> onSelect;
-        private final Runnable reopen;
+        private final String title;
+        private boolean abilityTab;
 
-        public KitList(DuelForge pl, Player v, String title, Consumer<Kit> onSelect, Runnable back, Runnable reopen) {
+        public KitList(DuelForge pl, Player v, String title, Consumer<Kit> onSelect, Runnable back, boolean abilityTab) {
             super(pl, v, title, back);
+            this.title = title;
             this.onSelect = onSelect;
-            this.reopen = reopen;
+            this.abilityTab = abilityTab;
         }
 
         @Override
         protected List<Kit> load() {
-            return plugin.kits().enabled();
+            return abilityTab ? plugin.kits().tabAbilities() : plugin.kits().tabNormal();
+        }
+
+        @Override
+        public void build() {
+            super.build();
+            set(46, Items.make(Material.IRON_SWORD, (abilityTab ? "" : "&a\u25b6 ") + t("gui.kits.tab-normal.name"),
+                    plugin.messages().list("gui.kits.tab-normal.lore")));
+            set(47, Items.make(Material.BLAZE_ROD, (abilityTab ? "&a\u25b6 " : "") + t("gui.kits.tab-abilities.name"),
+                    plugin.messages().list("gui.kits.tab-abilities.lore")));
+        }
+
+        @Override
+        public void onClick(InventoryClickEvent e) {
+            int slot = e.getRawSlot();
+            if (slot == 46 || slot == 47) {
+                boolean wantAbilities = slot == 47;
+                if (wantAbilities != abilityTab) {
+                    abilityTab = wantAbilities;
+                    page = 0;
+                    refresh();
+                }
+                return;
+            }
+            super.onClick(e);
         }
 
         @Override
@@ -243,8 +275,7 @@ public final class Menus {
                 lore.add(t("gui.kits.lore-select"));
                 lore.add(t("gui.kits.lore-preview"));
             } else lore.add(t("gui.kits.lore-preview-only"));
-            ItemStack it = Items.make(k.icon, k.displayName, lore);
-            return it;
+            return Items.make(k.icon, k.displayName, lore);
         }
 
         @Override
@@ -256,7 +287,8 @@ public final class Menus {
                 }
                 later(() -> onSelect.accept(k));
             } else {
-                later(() -> plugin.gui().preview(viewer, k, onSelect, reopen));
+                final boolean tab = abilityTab;
+                later(() -> plugin.gui().preview(viewer, k, onSelect, () -> plugin.gui().kitList(viewer, title, onSelect, back, tab)));
             }
         }
     }
@@ -323,41 +355,56 @@ public final class Menus {
     }
 
     // =====================================================================
-    public static final class ArenaList extends PagedMenu<Arena> {
+    /** One entry of the map picker. */
+    public static final class MapOption {
+        public final String map;     // "kit", "random" or a theme name (ignored when arena != null)
+        public final Arena arena;    // a saved arena, or null
+        public final ItemStack icon;
+
+        MapOption(String map, Arena arena, ItemStack icon) {
+            this.map = map;
+            this.arena = arena;
+            this.icon = icon;
+        }
+    }
+
+    public static final class MapList extends PagedMenu<MapOption> {
         private final Setup s;
 
-        public ArenaList(DuelForge pl, Player v, Setup s) {
-            super(pl, v, pl.messages().get("gui.arenas.title"), () -> pl.gui().setupMenu(v, s));
+        public MapList(DuelForge pl, Player v, Setup s) {
+            super(pl, v, pl.messages().get("gui.maps.title"), () -> pl.gui().setupMenu(v, s));
             this.s = s;
         }
 
         @Override
-        protected List<Arena> load() {
-            return plugin.arenas().ready();
+        protected List<MapOption> load() {
+            List<MapOption> out = new ArrayList<>();
+            String kitMap = plugin.matches().mapLabel(s.kit, null, "kit");
+            out.add(new MapOption("kit", null, Items.make(s.kit.icon,
+                    t("gui.maps.kit.name"), plugin.messages().list("gui.maps.kit.lore", "map", kitMap, "kit", Fmt.color(s.kit.displayName)))));
+            out.add(new MapOption("random", null, icon(Material.COMPASS, "gui.maps.random")));
+            for (ArenaBuilder.Theme th : ArenaBuilder.Theme.values()) {
+                out.add(new MapOption(th.name().toLowerCase(), null,
+                        Items.make(th.icon, th.display, plugin.messages().list("gui.maps.theme-lore"))));
+            }
+            for (Arena a : plugin.arenas().ready()) {
+                List<String> lore = new ArrayList<>();
+                lore.add(t(a.free() ? "gui.arenas.free" : "gui.arenas.busy"));
+                lore.add(t("gui.arenas.click"));
+                out.add(new MapOption(null, a, Items.make(a.icon, a.displayName, lore)));
+            }
+            return out;
         }
 
         @Override
-        protected ItemStack entryIcon(Arena a) {
-            List<String> lore = new ArrayList<>();
-            lore.add(t(a.free() ? "gui.arenas.free" : "gui.arenas.busy"));
-            lore.add(t("gui.arenas.click"));
-            return Items.make(a.icon, a.displayName, lore);
+        protected ItemStack entryIcon(MapOption o) {
+            return o.icon;
         }
 
         @Override
-        protected void select(Arena a, InventoryClickEvent e) {
-            s.arena = a;
-            later(() -> plugin.gui().setupMenu(viewer, s));
-        }
-
-        @Override
-        protected ItemStack extra() {
-            return icon(Material.COMPASS, "gui.arenas.random");
-        }
-
-        @Override
-        protected void extraClick(InventoryClickEvent e) {
-            s.arena = null;
+        protected void select(MapOption o, InventoryClickEvent e) {
+            s.arena = o.arena;
+            s.map = o.arena != null || "kit".equals(o.map) ? null : o.map;
             later(() -> plugin.gui().setupMenu(viewer, s));
         }
     }
@@ -376,7 +423,7 @@ public final class Menus {
         @Override
         protected ItemStack entryIcon(DuelRequest r) {
             OfflinePlayer from = Bukkit.getOfflinePlayer(r.from);
-            String arena = r.arena == null ? t("request.random-arena") : Fmt.color(r.arena.displayName);
+            String arena = plugin.matches().mapLabel(r.kit, r.arena, r.map);
             long secs = Math.max(0, (r.expires - System.currentTimeMillis()) / 1000);
             return Items.head(from, "&e" + (from.getName() == null ? "?" : from.getName()),
                     plugin.messages().list("gui.invites.lore", "kit", Fmt.color(r.kit.displayName), "arena", arena,
@@ -458,7 +505,7 @@ public final class Menus {
             boolean mine = m.host.equals(viewer.getUniqueId());
             return Items.make(m.kit.icon, t("gui.lobbies.name", "host", host == null ? "?" : host),
                     plugin.messages().list(mine ? "gui.lobbies.host-lore" : "gui.lobbies.lore", "kit", Fmt.color(m.kit.displayName),
-                            "arena", m.arenaName(), "count", m.players.size(), "max", m.maxPlayers));
+                            "arena", plugin.matches().mapLabel(m.kit, m.arena, m.map), "count", m.players.size(), "max", m.maxPlayers));
         }
 
         @Override

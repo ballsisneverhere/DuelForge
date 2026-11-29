@@ -1,6 +1,7 @@
 package dev.duelforge.command;
 
 import dev.duelforge.DuelForge;
+import dev.duelforge.arena.ArenaBuilder;
 import dev.duelforge.kit.Kit;
 import dev.duelforge.party.PartyManager.Party;
 import org.bukkit.Bukkit;
@@ -58,6 +59,8 @@ public final class ExtraCommands implements CommandExecutor, TabCompleter {
         Party party = plugin.parties().of(p.getUniqueId());
         int teamSize = party != null && party.members.size() > 1 ? Math.min(3, party.members.size()) : 1;
         boolean ranked = false;
+        boolean normal = false;
+        String map = null;
         int bestOf = Math.max(1, plugin.getConfig().getInt("duel.best-of", 3));
         Kit kit = null;
         for (String raw : args) {
@@ -66,16 +69,24 @@ public final class ExtraCommands implements CommandExecutor, TabCompleter {
             else if (t.equals("ranked")) ranked = true;
             else if (t.equals("unranked")) ranked = false;
             else if (t.matches("bo[135]")) bestOf = t.charAt(2) - '0';
+            else if (t.equals("normal")) normal = true;
+            else if (t.equals("random")) map = "random";
             else {
-                kit = plugin.kits().get(t);
-                if (kit == null) {
+                Kit found = plugin.kits().get(t);
+                if (found != null) kit = found;
+                else if (ArenaBuilder.Theme.parse(t) != null) map = t;
+                else {
                     ms.send(p, "kit-not-found");
                     return;
                 }
             }
         }
         if (kit == null) kit = plugin.kits().defaultKit();
-        q.join(p, teamSize, kit, ranked, bestOf);
+        if (normal && kit != null && kit.abilities) {
+            Kit v = plugin.kits().get(kit.id + "_normal");
+            if (v != null) kit = v;
+        }
+        q.join(p, teamSize, kit, ranked, bestOf, map);
     }
 
     public void party(Player p, String[] args) {
@@ -159,7 +170,8 @@ public final class ExtraCommands implements CommandExecutor, TabCompleter {
         String last = args[args.length - 1].toLowerCase(Locale.ROOT);
         switch (name) {
             case "queue" -> {
-                out.addAll(List.of("1v1", "2v2", "3v3", "ranked", "unranked", "bo1", "bo3", "bo5", "leave"));
+                out.addAll(List.of("1v1", "2v2", "3v3", "ranked", "unranked", "bo1", "bo3", "bo5", "normal", "random", "leave"));
+                for (ArenaBuilder.Theme th : ArenaBuilder.Theme.values()) out.add(th.name().toLowerCase(Locale.ROOT));
                 for (Kit k : plugin.kits().enabled()) out.add(k.id);
             }
             case "party" -> {
