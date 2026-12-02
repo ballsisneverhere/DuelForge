@@ -3,7 +3,7 @@
 A full-featured **kit PvP / duels plugin** for **Paper and Spigot** (1.20.x, Java 17).
 Challenge friends, run free-for-alls, play ranked, spectate, edit your kit layout, and enjoy a polished GUI.
 
-## Kits (41) - see KITS.md for every loadout
+## Kits (49) - see KITS.md for every loadout
 
 - **Every kit has its own flat arena** (no lava, no ice), built fresh for each match. Types: walled flat field, floating platform
   (fall = death) or sumo ring. Pick a different map in the setup menu: *Kit Arena* (default), *Random*, any map theme
@@ -12,6 +12,7 @@ Challenge friends, run free-for-alls, play ranked, spectate, edit your kit layou
   `/queue normal ninja` or the kit ids ending in `_normal` pick the no-ability version from commands.
 - **Only armor has durability** - weapons, bows, shields and tools never break (`unbreakable-weapons` / `unbreakable-armor` in `kits.yml`).
 - Armor: diamond (Protection II-III + Unbreaking II on most), **OP / Juggernaut / Balls = Netherite**, Sumo = none. No Fire Aspect anywhere.
+- **Real PvP kits** (MCTiers / PvPTiers and classic server kits): **Sword, Netherite Pot, Diamond Pot, SMP, Diamond SMP, Cart PvP, Barebones, Iron** (plus Crystal, Mace, UHC, NoDebuff, Debuff, Soup, Gapple, Axe, Combo, Sumo, Bow).
 - Kits with a bow or crossbow get **tall pillars** in their arena for cover.
 - Newer-style kits: **Crystal PvP** (end crystals + totems; you place the obsidian yourself), **Totem Fight**, **Trident**, **BedWars**,
   and (only on Minecraft 1.21+ servers) **Mace** and **Wind Charge**.

@@ -55,8 +55,9 @@ kits:
       - {slot: 13, item: DIAMOND_AXE}
       - {slot: 14, item: DIAMOND_PICKAXE}
       - {slot: 15, item: OAK_PLANKS, amount: 64}
-      - {slot: 16, item: COBWEB, amount: 8}
+      - {slot: 16, item: COBWEB, amount: 16}
       - {slot: 17, item: ARROW, amount: 48}
+      - {slot: 18, item: CROSSBOW, enchants: {quick_charge: 1}}
       - {slot: helmet, item: DIAMOND_HELMET, enchants: {projectile_protection: 2}}
       - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2}}
       - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2}}
@@ -147,15 +148,19 @@ kits:
   axe:
     display-name: "&4&lAxe"
     icon: DIAMOND_AXE
-    arena: {name: "&4&lAxe Hall", type: flat, floor: SPRUCE_PLANKS, floor2: DARK_OAK_PLANKS, accent: STRIPPED_SPRUCE_LOG, wall: SPRUCE_LOG, pillar: DARK_OAK_LOG, light: LANTERN, size: 22, wall-height: 3, cover: 0}
+    arena: {name: "&4&lAxe Hall", type: flat, floor: SPRUCE_PLANKS, floor2: DARK_OAK_PLANKS, accent: STRIPPED_SPRUCE_LOG, wall: SPRUCE_LOG, pillar: DARK_OAK_LOG, light: LANTERN, size: 22, wall-height: 3, cover: 1}
     description:
-      - "&7Heavy axe strikes with a shield."
+      - "&7Axe and shield with a sword, bow and crossbow."
       - "&7Berserk gives a short burst of strength."
     settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
     items:
       - {slot: 0, item: DIAMOND_AXE, enchants: {sharpness: 2}}
-      - {slot: 1, item: BLAZE_POWDER, ability: berserk}
-      - {slot: 2, item: GOLDEN_APPLE, amount: 4}
+      - {slot: 1, item: DIAMOND_SWORD}
+      - {slot: 2, item: BOW}
+      - {slot: 3, item: CROSSBOW}
+      - {slot: 4, item: BLAZE_POWDER, ability: berserk}
+      - {slot: 5, item: GOLDEN_APPLE, amount: 4}
+      - {slot: 9, item: ARROW, amount: 5}
       - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 2}}
       - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 3, unbreaking: 2}}
       - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 3, unbreaking: 2}}
@@ -368,18 +373,16 @@ kits:
     normal-variant: false
     arena: {name: "&e&lSoup Kitchen", type: flat, floor: TERRACOTTA, floor2: BROWN_TERRACOTTA, accent: RED_MUSHROOM_BLOCK, wall: BROWN_MUSHROOM_BLOCK, pillar: MUSHROOM_STEM, light: SHROOMLIGHT, size: 22, wall-height: 3, cover: 0}
     description:
-      - "&7Right-click soup to heal a little."
-      - "&720 bowls, Speed I, light gear."
+      - "&7Right-click soup to heal a little: 29 bowls,"
+      - "&716 pearls and 4 Speed II potions."
     settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
-    effects:
-      - {type: speed, level: 1}
     items:
-      - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 1}}
-      - {slot: 1, item: MUSHROOM_STEW, ability: soup}
-      - {slot: 2, item: MUSHROOM_STEW, ability: soup}
-      - {slot: 3, item: MUSHROOM_STEW, ability: soup}
-      - {slot: 4, item: MUSHROOM_STEW, ability: soup}
-      - {slot: 5, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 3}}
+      - {slot: 1, item: ENDER_PEARL, amount: 16}
+      - {slot: 2, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
+      - {slot: 3, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
+      - {slot: 4, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
+      - {slot: 5, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
       - {slot: 6, item: MUSHROOM_STEW, ability: soup}
       - {slot: 7, item: MUSHROOM_STEW, ability: soup}
       - {slot: 8, item: MUSHROOM_STEW, ability: soup}
@@ -395,10 +398,24 @@ kits:
       - {slot: 18, item: MUSHROOM_STEW, ability: soup}
       - {slot: 19, item: MUSHROOM_STEW, ability: soup}
       - {slot: 20, item: MUSHROOM_STEW, ability: soup}
-      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 2, unbreaking: 2}}
-      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2, unbreaking: 2}}
-      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2, unbreaking: 2}}
-      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 2, feather_falling: 2, unbreaking: 2}}
+      - {slot: 21, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 22, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 23, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 24, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 25, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 26, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 27, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 28, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 29, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 30, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 31, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 32, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 33, item: MUSHROOM_STEW, ability: soup}
+      - {slot: 34, item: MUSHROOM_STEW, ability: soup}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 3}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 3, unbreaking: 3}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 3, unbreaking: 3}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 3, unbreaking: 3}}
 
   combo:
     display-name: "&b&lCombo"
@@ -436,12 +453,12 @@ kits:
     icon: ARROW
     arena: {name: "&a&lBow Range", type: flat, floor: GRASS_BLOCK, floor2: MOSS_BLOCK, accent: HAY_BLOCK, wall: HAY_BLOCK, pillar: OAK_LOG, light: LANTERN, size: 28, wall-height: 3, cover: 1}
     description:
-      - "&7Power IV bow with a stone sword backup."
+      - "&7Power IV bow with an iron sword backup."
       - "&7Win the long-range duel."
     settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
     items:
       - {slot: 0, item: BOW, enchants: {power: 4, punch: 1, infinity: 1}}
-      - {slot: 1, item: STONE_SWORD}
+      - {slot: 1, item: IRON_SWORD}
       - {slot: 2, item: GOLDEN_APPLE, amount: 4}
       - {slot: 9, item: ARROW}
       - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 2}}
@@ -659,6 +676,8 @@ kits:
       - {slot: 6, item: COBBLESTONE, amount: 64}
       - {slot: 7, item: OAK_PLANKS, amount: 32}
       - {slot: 8, item: ARROW, amount: 16}
+      - {slot: 9, item: SNOWBALL, amount: 16}
+      - {slot: 10, item: COBWEB, amount: 8}
       - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 2, unbreaking: 2}}
       - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2, unbreaking: 2}}
       - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2, unbreaking: 2}}
@@ -813,16 +832,22 @@ kits:
     arena: {name: "&d&lCrystal Arena", type: flat, floor: NETHERITE_BLOCK, floor2: ANCIENT_DEBRIS, accent: BLACKSTONE, wall: POLISHED_BLACKSTONE_BRICKS, pillar: OBSIDIAN, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
     description:
       - "&7Place obsidian, put an end crystal on it,"
-      - "&7hit it - boom. Totems keep you alive."
+      - "&7hit it - boom. 7 totems keep you alive."
     settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 12}
     items:
       - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 2}}
-      - {slot: 1, item: END_CRYSTAL, amount: 32}
+      - {slot: 1, item: END_CRYSTAL, amount: 64}
       - {slot: 2, item: OBSIDIAN, amount: 64}
-      - {slot: 3, item: GOLDEN_APPLE, amount: 6}
-      - {slot: 4, item: TOTEM_OF_UNDYING}
-      - {slot: 5, item: TOTEM_OF_UNDYING}
-      - {slot: 6, item: ENDER_PEARL, amount: 2}
+      - {slot: 3, item: OBSIDIAN, amount: 64}
+      - {slot: 4, item: GOLDEN_APPLE, amount: 8}
+      - {slot: 5, item: ENDER_PEARL, amount: 16}
+      - {slot: 6, item: TOTEM_OF_UNDYING}
+      - {slot: 7, item: TOTEM_OF_UNDYING}
+      - {slot: 8, item: TOTEM_OF_UNDYING}
+      - {slot: 9, item: TOTEM_OF_UNDYING}
+      - {slot: 10, item: TOTEM_OF_UNDYING}
+      - {slot: 11, item: TOTEM_OF_UNDYING}
+      - {slot: 12, item: DIAMOND_PICKAXE}
       - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 2}}
       - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 3, unbreaking: 2}}
       - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 3, unbreaking: 2}}
@@ -837,15 +862,22 @@ kits:
     description:
       - "&7Wind-charge into the air and smash down"
       - "&7with the mace. (Minecraft 1.21+)"
-    settings: {natural-regen: true, hunger: false, fall-damage: false, ender-pearl-cooldown: 15}
+    settings: {natural-regen: true, hunger: false, fall-damage: false, ender-pearl-cooldown: 12}
     items:
       - {slot: 0, item: MACE, enchants: {density: 1}}
-      - {slot: 1, item: WIND_CHARGE, amount: 32}
-      - {slot: 2, item: GOLDEN_APPLE, amount: 6}
+      - {slot: 1, item: DIAMOND_SWORD, enchants: {sharpness: 2}}
+      - {slot: 2, item: WIND_CHARGE, amount: 64}
+      - {slot: 3, item: WIND_CHARGE, amount: 64}
+      - {slot: 4, item: ENDER_PEARL, amount: 16}
+      - {slot: 5, item: GOLDEN_APPLE, amount: 16}
+      - {slot: 6, item: TOTEM_OF_UNDYING}
+      - {slot: 7, item: POTION, name: "&cStrength II (1:30)", potion: {effect: strength, seconds: 90, level: 2}}
+      - {slot: 8, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
       - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 2}}
       - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 3, unbreaking: 2}}
       - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 3, unbreaking: 2}}
       - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 3, unbreaking: 2}}
+      - {slot: offhand, item: TOTEM_OF_UNDYING}
 
   windcharge:
     display-name: "&f&lWind Charge"
@@ -921,3 +953,218 @@ kits:
       - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 2, unbreaking: 2}}
       - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 2, unbreaking: 2}}
       - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 2, unbreaking: 2}}
+
+  sword:
+    display-name: "&b&lSword PvP"
+    icon: DIAMOND_SWORD
+    arena: {name: "&b&lSword Arena", type: flat, floor: POLISHED_ANDESITE, floor2: ANDESITE, accent: LIGHT_GRAY_CONCRETE, wall: STONE_BRICKS, pillar: POLISHED_ANDESITE, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
+    description:
+      - "&7Classic sword PvP (MCTiers): maxed diamond"
+      - "&7sword + axe, Protection IV armor, golden apples."
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 5, unbreaking: 3}}
+      - {slot: 1, item: DIAMOND_AXE, enchants: {sharpness: 5, unbreaking: 3}}
+      - {slot: 2, item: GOLDEN_APPLE, amount: 16}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 4, unbreaking: 3}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 4, unbreaking: 3}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 4, unbreaking: 3}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 4, unbreaking: 3}}
+
+  nethpot:
+    display-name: "&4&lNetherite Pot"
+    icon: NETHERITE_SWORD
+    arena: {name: "&4&lNethPot Arena", type: flat, floor: BLACKSTONE, floor2: POLISHED_BLACKSTONE, accent: NETHER_BRICKS, wall: NETHER_BRICKS, pillar: RED_NETHER_BRICKS, light: SHROOMLIGHT, size: 22, wall-height: 3, cover: 0}
+    description:
+      - "&7Netherite Potion PvP: maxed Netherite, 64 golden"
+      - "&7apples, XP bottles and 24 splash healing potions."
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: NETHERITE_SWORD, enchants: {sharpness: 5, unbreaking: 3}}
+      - {slot: 1, item: GOLDEN_APPLE, amount: 64}
+      - {slot: 2, item: EXPERIENCE_BOTTLE, amount: 64}
+      - {slot: 3, item: EXPERIENCE_BOTTLE, amount: 64}
+      - {slot: 4, item: POTION, name: "&cStrength II (1:30)", potion: {effect: strength, seconds: 90, level: 2}}
+      - {slot: 5, item: POTION, name: "&cStrength II (1:30)", potion: {effect: strength, seconds: 90, level: 2}}
+      - {slot: 6, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
+      - {slot: 7, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
+      - {slot: 8, item: POTION, name: "&6Fire Resistance (8:00)", potion: {effect: fire_resistance, seconds: 480, level: 1}}
+      - {slot: 9, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 10, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 11, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 12, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 13, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 14, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 15, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 16, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 17, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 18, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 19, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 20, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 21, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 22, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 23, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 24, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 25, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 26, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 27, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 28, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 29, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 30, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 31, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 32, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: helmet, item: NETHERITE_HELMET, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: chestplate, item: NETHERITE_CHESTPLATE, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: leggings, item: NETHERITE_LEGGINGS, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: boots, item: NETHERITE_BOOTS, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+
+  diapot:
+    display-name: "&b&lDiamond Pot"
+    icon: DIAMOND_CHESTPLATE
+    arena: {name: "&b&lDiaPot Arena", type: flat, floor: LIGHT_BLUE_TERRACOTTA, floor2: CYAN_TERRACOTTA, accent: DIAMOND_BLOCK, wall: LIGHT_BLUE_CONCRETE, pillar: DIAMOND_BLOCK, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 0}
+    description:
+      - "&7Diamond Potion PvP: maxed diamond gear, steak,"
+      - "&7pearls, buff potions and 24 healing potions."
+    settings: {natural-regen: true, hunger: true, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 5, unbreaking: 3}}
+      - {slot: 1, item: COOKED_BEEF, amount: 64}
+      - {slot: 2, item: ENDER_PEARL, amount: 16}
+      - {slot: 3, item: POTION, name: "&6Fire Resistance (8:00)", potion: {effect: fire_resistance, seconds: 480, level: 1}}
+      - {slot: 4, item: POTION, name: "&cStrength II (1:30)", potion: {effect: strength, seconds: 90, level: 2}}
+      - {slot: 5, item: POTION, name: "&cStrength II (1:30)", potion: {effect: strength, seconds: 90, level: 2}}
+      - {slot: 6, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
+      - {slot: 7, item: POTION, name: "&bSpeed II (1:30)", potion: {effect: speed, seconds: 90, level: 2}}
+      - {slot: 8, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 9, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 10, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 11, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 12, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 13, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 14, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 15, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 16, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 17, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 18, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 19, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 20, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 21, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 22, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 23, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 24, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 25, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 26, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 27, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 28, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 29, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 30, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: 31, item: SPLASH_POTION, name: "&dSplash Healing II", potion: {effect: instant_health, seconds: 1, level: 2}}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 4, unbreaking: 3}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 4, unbreaking: 3}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 4, unbreaking: 3}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 4, unbreaking: 3}}
+
+  smp:
+    display-name: "&6&lSMP"
+    icon: SHIELD
+    arena: {name: "&6&lSMP Spawn", type: flat, floor: GRASS_BLOCK, floor2: COARSE_DIRT, accent: COBBLESTONE, wall: COBBLESTONE, pillar: OAK_LOG, light: LANTERN, size: 24, wall-height: 3, cover: 0}
+    description:
+      - "&7SMP PvP: Netherite sword + axe + shield, golden"
+      - "&7apples, pearls and XP bottles. No healing potions."
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: NETHERITE_SWORD, enchants: {sharpness: 5, unbreaking: 3}}
+      - {slot: 1, item: NETHERITE_AXE, enchants: {sharpness: 5, unbreaking: 3}}
+      - {slot: 2, item: GOLDEN_APPLE, amount: 32}
+      - {slot: 3, item: ENDER_PEARL, amount: 16}
+      - {slot: 4, item: EXPERIENCE_BOTTLE, amount: 64}
+      - {slot: helmet, item: NETHERITE_HELMET, enchants: {protection: 3, unbreaking: 3, mending: 1}}
+      - {slot: chestplate, item: NETHERITE_CHESTPLATE, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: leggings, item: NETHERITE_LEGGINGS, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: boots, item: NETHERITE_BOOTS, enchants: {protection: 3, unbreaking: 3, mending: 1}}
+      - {slot: offhand, item: SHIELD}
+
+  diasmp:
+    display-name: "&9&lDiamond SMP"
+    icon: DIAMOND_AXE
+    arena: {name: "&9&lDiamond SMP Yard", type: flat, floor: MOSS_BLOCK, floor2: GRASS_BLOCK, accent: STONE_BRICKS, wall: MOSSY_STONE_BRICKS, pillar: DIAMOND_BLOCK, light: SEA_LANTERN, size: 24, wall-height: 3, cover: 0}
+    description:
+      - "&7The diamond version of SMP PvP: sword, axe,"
+      - "&7shield, golden apples and pearls."
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 5, unbreaking: 3}}
+      - {slot: 1, item: DIAMOND_AXE, enchants: {sharpness: 5, unbreaking: 3}}
+      - {slot: 2, item: GOLDEN_APPLE, amount: 32}
+      - {slot: 3, item: ENDER_PEARL, amount: 16}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 3}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 4, unbreaking: 3}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 4, unbreaking: 3}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 3, unbreaking: 3}}
+      - {slot: offhand, item: SHIELD}
+
+  cart:
+    display-name: "&8&lCart PvP"
+    icon: TNT_MINECART
+    arena: {name: "&8&lCart Yard", type: flat, floor: GRAY_CONCRETE, floor2: LIGHT_GRAY_CONCRETE, accent: IRON_BLOCK, wall: SMOOTH_STONE, pillar: STONE_BRICKS, light: SEA_LANTERN, size: 26, wall-height: 3, cover: 1}
+    description:
+      - "&7Place rails, drop TNT minecarts and light"
+      - "&7them with a flame arrow. Stay out of the blast!"
+    settings: {natural-regen: true, hunger: false, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: DIAMOND_SWORD, enchants: {sharpness: 3}}
+      - {slot: 1, item: BOW, enchants: {power: 3, flame: 1}}
+      - {slot: 2, item: RAIL, amount: 64}
+      - {slot: 3, item: GOLDEN_APPLE, amount: 8}
+      - {slot: 4, item: TNT_MINECART}
+      - {slot: 5, item: TNT_MINECART}
+      - {slot: 6, item: TNT_MINECART}
+      - {slot: 7, item: TNT_MINECART}
+      - {slot: 9, item: ARROW, amount: 64}
+      - {slot: 10, item: ACTIVATOR_RAIL, amount: 16}
+      - {slot: 11, item: TNT_MINECART}
+      - {slot: 12, item: TNT_MINECART}
+      - {slot: 13, item: TNT_MINECART}
+      - {slot: 14, item: TNT_MINECART}
+      - {slot: helmet, item: DIAMOND_HELMET, enchants: {protection: 3, unbreaking: 3}}
+      - {slot: chestplate, item: DIAMOND_CHESTPLATE, enchants: {protection: 3, unbreaking: 3}}
+      - {slot: leggings, item: DIAMOND_LEGGINGS, enchants: {protection: 3, unbreaking: 3}}
+      - {slot: boots, item: DIAMOND_BOOTS, enchants: {protection: 3, unbreaking: 3}}
+
+  barebones:
+    display-name: "&7&lBarebones"
+    icon: STONE_SWORD
+    arena: {name: "&7&lBarebones Field", type: flat, floor: GRASS_BLOCK, floor2: DIRT, accent: COARSE_DIRT, wall: OAK_PLANKS, pillar: OAK_LOG, light: NONE, size: 24, wall-height: 3, cover: 1}
+    description:
+      - "&7A real server kit: iron armor, stone sword,"
+      - "&7bow, rod, 6 golden apples and steak."
+    settings: {natural-regen: true, hunger: true, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: STONE_SWORD}
+      - {slot: 1, item: BOW}
+      - {slot: 2, item: FISHING_ROD}
+      - {slot: 3, item: GOLDEN_APPLE, amount: 6}
+      - {slot: 4, item: COOKED_BEEF, amount: 32}
+      - {slot: 9, item: ARROW, amount: 25}
+      - {slot: helmet, item: IRON_HELMET, enchants: {protection: 1}}
+      - {slot: chestplate, item: IRON_CHESTPLATE, enchants: {protection: 1}}
+      - {slot: leggings, item: IRON_LEGGINGS, enchants: {protection: 1}}
+      - {slot: boots, item: IRON_BOOTS, enchants: {protection: 1}}
+
+  iron:
+    display-name: "&f&lIron"
+    icon: IRON_SWORD
+    arena: {name: "&f&lIron Arena", type: flat, floor: SMOOTH_STONE, floor2: STONE, accent: IRON_BLOCK, wall: STONE_BRICKS, pillar: IRON_BLOCK, light: SEA_LANTERN, size: 22, wall-height: 3, cover: 1}
+    description:
+      - "&7The old-school iron kit: iron armor with"
+      - "&7Feather Falling IV boots, sword, bow and steak."
+    settings: {natural-regen: true, hunger: true, fall-damage: true, ender-pearl-cooldown: 15}
+    items:
+      - {slot: 0, item: IRON_SWORD}
+      - {slot: 1, item: BOW}
+      - {slot: 2, item: COOKED_BEEF, amount: 64}
+      - {slot: 9, item: ARROW, amount: 32}
+      - {slot: helmet, item: IRON_HELMET}
+      - {slot: chestplate, item: IRON_CHESTPLATE}
+      - {slot: leggings, item: IRON_LEGGINGS}
+      - {slot: boots, item: IRON_BOOTS, enchants: {feather_falling: 4}}

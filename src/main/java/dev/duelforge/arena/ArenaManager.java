@@ -14,6 +14,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -129,7 +130,7 @@ public final class ArenaManager {
         World w = a.world();
         if (w == null || !a.boundsSet) return;
         for (Entity e : w.getNearbyEntities(a.box())) {
-            if (e instanceof Item || e instanceof EnderCrystal || e instanceof Projectile || e instanceof ExperienceOrb
+            if (e instanceof Item || e instanceof EnderCrystal || e instanceof Minecart || e instanceof Projectile || e instanceof ExperienceOrb
                     || e instanceof AreaEffectCloud || e instanceof TNTPrimed || e instanceof FallingBlock) {
                 e.remove();
             }
